@@ -7,7 +7,7 @@
 // what is asserted is the status line, the headers and the body bytes as an HTTP
 // client sees them rather than what a handler function returns.
 //
-// Port 0 keeps the suite hermetic: five cases, five servers, five assigned ports,
+// Port 0 keeps the suite hermetic: one server per case on an assigned port,
 // no shared state, and no dependence on the default port 3000 that a developer may
 // already be using. Requiring ./server.js has no side effect -- only its
 // require.main branch listens -- so no case reads an environment variable.
@@ -47,10 +47,6 @@ function close(server) {
 
 /**
  * Issues one real HTTP request against a listening server.
- *
- * The URL is built from the port this server was actually given, and the request
- * is made with the global fetch client, so it reaches the routing code that ships
- * over a socket. No case calls the request listener directly.
  *
  * @param {import("node:http").Server} server the listening server to call.
  * @param {string} pathname the request target, query string included.
