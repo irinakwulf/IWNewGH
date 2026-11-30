@@ -95,18 +95,25 @@ function createHelloServer() {
  * The port to bind.
  *
  * PORT holds the TCP port: unset or empty means the default, "0" asks the
- * operating system for a free port, and any other non-integer or out-of-range
- * value throws so that a malformed PORT is a startup failure rather than a
- * silent fallback to a port the operator did not ask for.
+ * operating system for a free port, and a plain decimal digit string is accepted
+ * when the integer it names lies in 0-65535. The string form is judged before any
+ * conversion, so any other value -- including one Number() would happily coerce,
+ * such as "0x1F90", "1e3", " 3000", " ", "+3000", "0b11" or "-0" -- throws,
+ * making a malformed PORT a startup failure rather than a silent fallback to a
+ * port the operator did not ask for.
  *
  * @returns {number} the port to bind.
+ * @throws {Error} when PORT is set to anything but a decimal integer in 0-65535.
  */
 function portFromEnvironment() {
   const raw = process.env.PORT;
   if (raw === undefined || raw === "") {
     return DEFAULT_PORT;
   }
-  const port = Number(raw);
+  // Only plain decimal digits name a port. Number() on its own is too permissive:
+  // it reads hex, binary, exponent, signed and whitespace-padded forms as well, so
+  // the accepted domain is decided on the text before any conversion happens.
+  const port = /^[0-9]+$/.test(raw) ? Number(raw) : NaN;
   if (!Number.isInteger(port) || port < 0 || port > 65535) {
     throw new Error(`PORT must be an integer between 0 and 65535, got "${raw}"`);
   }
