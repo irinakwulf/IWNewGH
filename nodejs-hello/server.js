@@ -1,7 +1,7 @@
 "use strict";
 
-// The tutorial server: one route, GET /hello, answered with the 11-byte plain-text
-// body "Hello world". Construction and activation are separate on purpose --
+// The tutorial server: one route, GET /hello, answered with the plain-text
+// greeting. Construction and activation are separate on purpose --
 // createHelloServer() builds an http.Server without binding anything and only the
 // require.main branch listens -- so importing this module has no side effect, reads
 // no environment variable and binds no port, while the test suite drives the very
@@ -26,7 +26,7 @@ const FAILED_PREFIX = "Hello server failed to start: ";
  * Every response goes through here so the three statuses cannot drift apart in
  * framing: Content-Type is always this one value, and Content-Length is measured
  * with Buffer.byteLength on the same string that is written, which makes the
- * 11/18/9 byte counts part of the contract rather than an artefact of transfer
+ * byte count of each body part of the contract rather than an artefact of transfer
  * encoding. Content-Length is always set explicitly, never left chunked.
  *
  * @param {import("node:http").ServerResponse} res the response to write.
@@ -110,9 +110,6 @@ function portFromEnvironment() {
   if (raw === undefined || raw === "") {
     return DEFAULT_PORT;
   }
-  // Only plain decimal digits name a port. Number() on its own is too permissive:
-  // it reads hex, binary, exponent, signed and whitespace-padded forms as well, so
-  // the accepted domain is decided on the text before any conversion happens.
   const port = /^[0-9]+$/.test(raw) ? Number(raw) : NaN;
   if (!Number.isInteger(port) || port < 0 || port > 65535) {
     throw new Error(`PORT must be an integer between 0 and 65535, got "${raw}"`);
