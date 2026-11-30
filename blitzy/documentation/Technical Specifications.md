@@ -402,7 +402,6 @@ This section decomposes Taskboard into the seventeen features the repository act
 
 Feature groups follow the screen and layer boundaries the code already has, so a reader can move from a feature to its implementation in one step: task lifecycle (`app/blueprints/tasks.py`, `app/services/tasks.py`), workflow control (assignment, status, deadline), collaboration and the project record, reporting and discovery, integrity and resilience, operations and the data lifecycle, and the interface plus the verification suite.
 
-
 ### 2.1.1 Catalog Summary
 
 | ID | Feature Name | Category | Priority |
@@ -439,7 +438,6 @@ Every stated capability maps to exactly one primary feature, which is how the ca
 | Filter the task list by status, assignee and deadline | F-011 | `GET /tasks?status=&assignee=&deadline=` |
 
 Three features exist because the eight capabilities cannot be delivered without them rather than because the capability list names them: F-012 (every field rule and every message), F-003 (the list and detail pages the other features act through, and the read half of both save pairs), and F-007 (the deadline indicator, which the product specifies as its own wording and window). F-002 is promoted on the same grounds: the twelve-endpoint contract carries a dedicated edit pair (`GET /tasks/<id>/edit` and `POST /tasks/<id>`), so editing a stored task is a contract feature and not merely a second use of creation.
-
 
 ### 2.1.2 Task Lifecycle Features
 
@@ -498,7 +496,6 @@ The three features below are the read and write halves of the task entity itself
 | System Dependencies | `app/services/tasks.py` (`list_tasks`, `get_task`), `app/services/comments.py` (`list_comments`), `app/services/members.py` (`list_members`), `app/services/metrics.py` (`total_task_count`), `app/templating.py` (`reference_day`, `format_deadline`), `app/templates/tasks/list.html`, `app/templates/tasks/detail.html`, `app/templates/partials/_task_table.html`. |
 | External Dependencies | Flask 3.1.3 and the standard-library `sqlite3`; no pagination, search or sorting dependency exists. |
 | Integration Requirements | The table partial is the single owner of a row's markup, including the per-row status form and both empty states; the list template deliberately restates neither (`app/templates/tasks/list.html:23-38`). The list's result-line count uses `tasks|length` for matches and `total_count` for the board, so the two numbers cannot be confused. |
-
 
 ### 2.1.3 Assignment, Status and Deadline Features
 
@@ -576,7 +573,6 @@ Assignment, status and deadline are the three attributes a task carries besides 
 | External Dependencies | None; month names come from a fixed tuple rather than `strftime("%b")` so the rendered date cannot follow the host locale. |
 | Integration Requirements | The task list and the detail page both render `format_deadline`, so a deadline reads identically on both; the deadline filter passes the same `reference_day()` value into `list_tasks(today=...)`. |
 
-
 ### 2.1.4 Collaboration and Project Features
 
 **F-008 · Task Comments** — *Collaboration · Critical · Completed*
@@ -614,7 +610,6 @@ Assignment, status and deadline are the three attributes a task carries besides 
 | System Dependencies | `app/services/projects.py` (`get_project`, `save_project`), `app/validation.py` (`parse_project_form`), `app/schema.sql` (`project` table, `CHECK (id = 1)`, date `GLOB` checks, `GLOB`-and-`date()` validity), `app/templates/project.html`. |
 | External Dependencies | SQLite 3.24 or later for `ON CONFLICT … DO UPDATE`; the pinned runtime is 3.45.1 (`README.md:56-57`). |
 | Integration Requirements | `check_same_thread`/serialization is not involved: the save runs inside the request's single connection from `app/db.get_db()`. While no project row exists, the page renders an empty form rather than "None", because `_values_from(None)` returns empty strings (`app/blueprints/project.py:38-68`). |
-
 
 ### 2.1.5 Reporting and Discovery Features
 
@@ -654,7 +649,6 @@ Assignment, status and deadline are the three attributes a task carries besides 
 | External Dependencies | None. |
 | Integration Requirements | The filter bar is a GET form with an explicit Apply control — no select submits itself. The two quick actions carry the applied filters back as `filter_status`, `filter_assignee` and `filter_deadline` and re-validate them with this same parser before writing, so the redirect target is rebuilt from validated values and never taken from the request. |
 
-
 ### 2.1.6 Integrity and Resilience Features
 
 **F-012 · Submission Validation and Rejection Rendering** — *Data Integrity · Critical · Completed*
@@ -692,7 +686,6 @@ Assignment, status and deadline are the three attributes a task carries besides 
 | System Dependencies | `app/__init__.py` (the four handlers), `app/templates/errors/400.html`, `404.html`, `500.html`, `app/templating.py` (`app_path`), Werkzeug 3.1.9 (`HTTPException`). |
 | External Dependencies | Werkzeug's exception classes only; no page is served by an external error service. |
 | Integration Requirements | The 400 page's description is supplied by the raising site — the filter parser's message, or the quick actions' `<parameter>: <sentence>` form — so the page names the parameter the request got wrong (`app/blueprints/tasks.py:104-190`). |
-
 
 ### 2.1.7 Operations and Data Lifecycle Features
 
@@ -732,7 +725,6 @@ Assignment, status and deadline are the three attributes a task carries besides 
 | External Dependencies | The process environment (`DATABASE`, `SECRET_KEY`); no `.env` file is shipped or read. |
 | Integration Requirements | The policy that `SECRET_KEY` only signs the flash-carrying session cookie is what makes the shipped fallback acceptable (`README.md:489-495`); `TESTING` is the switch the fixture layer flips, not a production setting. Logging adds no handler: the factory raises `app.logger` from `NOTSET` to `INFO` only when a caller has not already set a level, so an INFO record names the event and a DEBUG record carries the resolved path. |
 
-
 ### 2.1.8 Interface and Quality Features
 
 **F-016 · Presentation Conventions and Accessibility** — *Interface · High · Completed*
@@ -771,7 +763,6 @@ Assignment, status and deadline are the three attributes a task carries besides 
 | External Dependencies | pytest 9.1.1, pytest-cov 7.1.0, coverage 7.17.0, iniconfig 2.3.1, packaging 26.3, pluggy 1.7.0, Pygments 2.21.0 — the seven exact test-time pins in `requirements-dev.txt`, which include `requirements.txt` by reference. |
 | Integration Requirements | `pythonpath = ["."]` keeps `app`, `seed` and `conftest` importable under both `python -m pytest` and a bare `pytest`; `testpaths = ["tests"]` keeps collection inside the suite. A single module can still be iterated on with `--no-cov`. |
 
-
 ## 2.2 Functional Requirements
 
 Every feature in Section 2.1 is decomposed here into numbered requirements. Each feature carries two tables so that the four named groups of detail fit the four-column limit without dropping a field:
@@ -789,7 +780,6 @@ Two conventions keep the requirements testable rather than aspirational:
 - **A closed set is stated as a closed set.** Statuses, deadline buckets and filter values are enumerated, so a test can prove that a value outside the set is answered rather than silently accepted.
 
 No latency, throughput or availability target is stated anywhere in the repository; the performance row therefore records the constraints the code actually carries — the 30-second SQLite busy timeout (`app/db.py:57-62`), the per-request derived metrics, the indexed read paths and the single `sqlite3` statement shapes — rather than an invented budget.
-
 
 ### 2.2.1 Task Lifecycle Requirements
 
@@ -844,7 +834,6 @@ No latency, throughput or availability target is stated anywhere in the reposito
 | F-003-RQ-003 | Input: rendered rows and the unfiltered total. Output: one of the two sentences plus its control | The toolbar's Create link renders only while the board holds a task, so a screen never shows two create controls and never shows none | The distinction is made from `total_count` and `tasks|length` only — no extra query |
 | F-003-RQ-004 | Input: rendered rows and the unfiltered total. Output: the count sentence | The noun counts the board and the verb counts the matches, so singular and plural are chosen independently | `total_count` is a single `COUNT(*)`; the numerator is the length of the already-fetched rows |
 | F-003-RQ-005 | Input: HEAD request. Output: status and headers, empty body | The views branch on `request.method != "POST"` precisely because Flask adds HEAD to every GET rule | No additional statement is executed for a HEAD request |
-
 
 ### 2.2.2 Assignment, Status and Deadline Requirements
 
@@ -920,7 +909,6 @@ No latency, throughput or availability target is stated anywhere in the reposito
 | F-007-RQ-004 | Input: absent or unreadable deadline. Output: "No deadline" or the stored text | A filter returns a string for any input, so one bad row cannot replace the page with the error view | Formatting never raises, so no error path is entered from a template |
 | F-007-RQ-005 | Input: the request's reference day. Output: consistent selection and wording | `list_tasks(today=...)` receives the same value the indicator reads | One clock read per request; both lists remain indexed reads |
 
-
 ### 2.2.3 Collaboration and Project Requirements
 
 **F-008 · Task Comments**
@@ -962,7 +950,6 @@ No latency, throughput or availability target is stated anywhere in the reposito
 | F-009-RQ-004 | Input: `name`. Output: message beside the field | Trimmed before measuring; the bound equals `FIELD_LIMITS.project_name` and the form's `maxlength` | Bound parameter; rendered autoescaped on both the project page and the dashboard panel |
 | F-009-RQ-005 | Input: `start_date`, `end_date`. Output: one message per offending field | The ordering rule applies only when both dates parsed, so the reviewer never sees a spurious second problem | Comparison is between ISO-8601 texts, which order by date |
 | F-009-RQ-006 | Input: any payload. Output: a stored row with `id = 1` | `CHECK (id = 1)` in `app/schema.sql` makes a second row impossible; the service pins `_PROJECT_ID = 1` | The constraint is enforced by the database, so no code path can bypass it |
-
 
 ### 2.2.4 Reporting and Discovery Requirements
 
@@ -1006,7 +993,6 @@ No latency, throughput or availability target is stated anywhere in the reposito
 | F-011-RQ-006 | Input: `origin=list` plus `filter_status`, `filter_assignee`, `filter_deadline`. Output: a rebuilt redirect target | The carried values go through `parse_task_filters` before the write; a malformed one answers 400 and changes no row | The redirect is built with `url_for` from validated values; no `next` parameter exists anywhere in the contract |
 | F-011-RQ-007 | Input: the rendered rows and the unfiltered total. Output: the count sentence and, when empty, the empty state | The numerator is the number of rendered rows; the denominator is a single `COUNT(*)` over the whole table | One extra `COUNT(*)` per list render; no second aggregate is computed |
 
-
 ### 2.2.5 Integrity and Resilience Requirements
 
 **F-012 · Submission Validation and Rejection Rendering**
@@ -1048,7 +1034,6 @@ No latency, throughput or availability target is stated anywhere in the reposito
 | F-013-RQ-003 | Input: an unhandled exception. Output: `errors/500.html` at 500 | Handlers live on the application object, so an error raised before a blueprint is chosen still reaches them | The page carries no diagnostic text from the exception, so nothing internal is exposed |
 | F-013-RQ-004 | Input: a request whose method the matched rule does not accept. Output: 302, or the default 405 | Only the three write-only endpoints redirect, and only when the URL map binds an integer `task_id` for the equivalent POST | The redirect target is built with `url_for`, never from the request path text |
 | F-013-RQ-005 | Input: an endpoint name and its values. Output: a root-relative path | The URL map is bound to the literal server name `localhost`, so nothing the request supplied is used | The resulting link is internal by construction; no external target can be produced |
-
 
 ### 2.2.6 Operations and Data Lifecycle Requirements
 
@@ -1096,7 +1081,6 @@ No latency, throughput or availability target is stated anywhere in the reposito
 | F-015-RQ-006 | Input: none. Output: two cookie attributes in the default mapping | The absence of accounts is what makes a credential-free cookie sufficient; `Lax` keeps a cross-site form post from carrying it | No `Secure` flag is set, matching a loopback HTTP-only deployment |
 | F-015-RQ-007 | Input: the application logger. Output: one INFO record, one DEBUG record | The level is raised to INFO only when it is still `NOTSET`, so a caller's DEBUG survives | No logging configuration, handler or formatter is added; no filesystem path appears at INFO |
 
-
 ### 2.2.7 Interface and Quality Requirements
 
 **F-016 · Presentation Conventions and Accessibility**
@@ -1141,11 +1125,9 @@ No latency, throughput or availability target is stated anywhere in the reposito
 | F-017-RQ-005 | Input: a request through the test client. Output: assertions on the response and on the stored rows | A page reporting a change nothing stored fails, and so does a row that changed while the page says nothing did | Reads go through `app.db.get_db` or a raw `sqlite3` connection opened by the test |
 | F-017-RQ-006 | Input: a parser, configuration or loader call. Output: typed values and messages | Direct calls are limited to the four cases the README names, each because no route can reach the branch it proves | No test opens a server socket or a live server process |
 
-
 ## 2.3 Feature Relationships
 
 The relationships below are the ones the code itself carries: every edge is a call, a shared definition or an import that exists in the files cited. No relationship is inferred from resemblance. Two structural facts shape the whole map — nothing below the HTTP layer imports a Flask object, and no rule, message, vocabulary or statement shape is defined twice — so most of these edges are prerequisites that keep a definition single-sourced rather than optional couplings.
-
 
 ### 2.3.1 Feature Dependency Map
 
@@ -1231,7 +1213,6 @@ The agreements that carry weight are the shared-definition edges, because each i
 | One reference day per request | `templating.reference_day()` cached on `flask.g` | F-007 and F-011 |
 | The task projection | `_TASK_SELECT` in `app/services/tasks.py:93-100` | F-002, F-003, F-004 and F-005 (every read and every post-write re-read) |
 
-
 ### 2.3.2 Integration Points
 
 | Integration point | Contract | Features that depend on it |
@@ -1250,7 +1231,6 @@ The agreements that carry weight are the shared-definition edges, because each i
 | `SECRET_KEY` environment variable | Signs the cookie that carries flash messages only; a visibly fake development fallback ships | F-015, and every feature that flashes a message |
 | The SQLite file | Readable by any SQLite tool, ignored by `.gitignore`, rebuilt by `seed-db`; the only durable state the product has | All data features; F-014 rebuilds it |
 | Test fixtures | `db_path`, `app`, `client`, `seeded_client` in `tests/conftest.py`, each pointing the application at a `tmp_path` database | F-017 |
-
 
 ### 2.3.3 Shared Components and Common Services
 
@@ -1287,11 +1267,9 @@ The agreements that carry weight are the shared-definition edges, because each i
 | `projects.get_project()` | `dashboard.index` (project panel), `project.view`, `tasks.task_create` and `tasks.task_edit` (the deadline rule's lower bound), `tasks.create_task` (the task's `project_id`) (F-001, F-002, F-006, F-009, F-010) |
 | `projects.save_project(values)` | `project.view` (F-009) |
 
-
 ## 2.4 Implementation Considerations
 
 Every consideration below is drawn from a constraint the code or its documentation already states. The repository declares no latency, throughput, availability or data-volume target; what it does declare is a set of bounded resources — one SQLite file, one writer at a time, a 30-second lock wait, indexed read paths, and figures derived per request — and the considerations are written against those bounds rather than an invented budget.
-
 
 ### 2.4.1 Constraints per Feature
 
@@ -1314,7 +1292,6 @@ Every consideration below is drawn from a constraint the code or its documentati
 | F-015 Configuration | Two environment variables with working defaults; no `.env` file is read; the database path resolves against the repository root rather than Flask's instance path | One `makedirs` and one metadata query at start-up; nothing is retried or polled | The shipped key is deliberately fake; the cookie is `HttpOnly` and `SameSite=Lax`; the diagnostic prints the resolved path, which is acceptable for a loopback-only tool and is the one place a filesystem path is user-visible |
 | F-016 Presentation | No JavaScript, no bundler, no CSS framework, one breakpoint at 640 px, English only | One stylesheet request per page and no external font, image or framework fetch; the 1080 px column is a single custom property | Autoescaping is on for every `.html` template and no template applies `\|safe` or `Markup` to form-supplied data; accessibility attributes are structural rather than conditional |
 | F-017 Verification | pytest without `pytest-flask`; branch coverage over `app/` with a total-only floor of 85% at two-decimal precision | The whole suite runs in tens of seconds on the documented interpreter, and each test's database is a file under `tmp_path` | No test opens a network socket; message literals are duplicated on purpose so a rewording fails the run rather than passing silently |
-
 
 ### 2.4.2 Cross-Cutting Performance and Scalability
 
@@ -1348,7 +1325,6 @@ Three caveats are documented rather than latent, each recorded in the delivery r
 
 Beyond those, the report states production posture — a WSGI server, migrations, monitoring, accounts — as new scope rather than unfinished work, so any horizontal or multi-writer deployment is a different system rather than a configuration of this one.
 
-
 ### 2.4.3 Cross-Cutting Security Posture
 
 The security posture is a small number of controls that hold across every layer, plus two exclusions recorded as decisions rather than left as omissions.
@@ -1367,7 +1343,6 @@ The security posture is a small number of controls that hold across every layer,
 
 **Deliberate non-controls.** There are no accounts, no sign-in and no authorization layer, and therefore no CSRF tokens, because this is a loopback-only test project that holds no credential to forge and whose session exists only as the signed cookie carrying flash text (`README.md:489-495`). Two parts of the contract follow directly from that decision and are visible in the requirements above: a comment's author and a task's assignee are explicit form fields validated against the member table, and anyone who can reach the port can write. Serving the board to the network would therefore be a security change, not a deployment change.
 
-
 ### 2.4.4 Cross-Cutting Maintenance Requirements
 
 The product's maintainability rests on one property: every rule, vocabulary and message has one home, so a change is a change in one file plus the test that asserts it. The table below is the set of edits that are *not* single-file, and it exists because those are where a change can silently diverge.
@@ -1385,7 +1360,6 @@ The product's maintainability rests on one property: every rule, vocabulary and 
 | Change the quality gate | `pyproject.toml` — one table holds `fail_under`, `precision`, `show_missing` and the exclusion pragmas, and `addopts` deliberately carries no duplicate floor flag | The next run applies the new gate to every invocation |
 
 Two further maintenance facts are worth stating plainly. **Module docstrings carry the decisions.** The reasons for the connection settings, the projection's shape, the resolver's spelling rules and the `app_path` fallback are recorded at the top of the module that depends on them, so a change that removes a constraint has to argue with the file it edits. **The delivery report carries the debt.** It records four accepted caveats that need a human decision — control sizes below the 44 px house figure, two form groups without an accessible name, the shell's link builder unverified under a `SCRIPT_NAME` prefix, and some single-line template markup past the 88-column width — together with the two robustness gaps listed in Section 2.4.2 (`blitzy/documentation/`, line 239).
-
 
 ## 2.5 Traceability Matrix
 
@@ -1413,7 +1387,6 @@ The matrix ties each feature's requirement set to the code that implements it an
 
 Two limits of this matrix are worth stating rather than implying. First, **no requirement is traced to an individual test identifier**, because the modules name their tests after behaviour rather than after requirement IDs; the requirement-to-module edge is therefore the finest trace the repository supports, and it is exact at that level. Second, **F-016's visual criteria are verified by a documented manual pass, not by automation** — the repository ships no browser automation by design, and the checklist at `README.md:379-414` is the instrument that covers appearance, focus order and the responsive breakpoint.
 
-
 ## 2.6 Assumptions and Constraints
 
 Every assumption below is one the delivered code already depends on; none is a hope about future behaviour. Each row states the basis, so a reader can check it, and the effect of the assumption changing, so the requirement set can be re-scoped deliberately rather than silently.
@@ -1440,7 +1413,6 @@ Every assumption below is one the delivered code already depends on; none is a h
 |---|---|---|---|
 | 1.0 | Baseline, matching the delivered implementation | `README.md` (capability list and route table), `app/` (twelve method-and-path shapes over eleven URL rules), `tests/` (225 test functions), `pyproject.toml` (85% gate) | Initial 97 requirements across F-001 … F-017 |
 | 1.1 | Reserved | — | Any requirement added, withdrawn or re-scoped, with the affected `F-XXX-RQ-YYY` identifiers listed |
-
 
 ## 2.7 Related Diagrams and Cross-References
 
@@ -1478,7 +1450,6 @@ Each branch of that path is a requirement, and each is reachable only through th
 
 Two cross-references complete the picture without restating it: the excluded capabilities and the remaining-work list are in Section 1.3.2, and the eight stated capabilities with their per-capability acceptance rules are in Section 1.3.1. Where this section and those disagree, the files cited here are the evidence, because each requirement above was read out of the implementation rather than out of a plan.
 
-
 ## 2.8 Data Handling and Compliance Notes
 
 The repository states no compliance regime — there is no license file, no data-retention policy, no privacy notice and no audit requirement anywhere in it — so this sub-section records what the delivered implementation holds and what it does with it, rather than asserting an obligation it does not carry.
@@ -1496,7 +1467,6 @@ The repository states no compliance regime — there is no license file, no data
 | Transport | Served over plain HTTP on the loopback address with no `Secure` cookie flag, which is consistent only because nothing is reachable from the network | `README.md:145-152`; `app/config.py:53-59` |
 
 Any deployment beyond the loopback address would have to settle the retention and deletion question above, add accounts and CSRF protection, and serve over TLS — the delivery report reaches the same conclusion when it records production posture as new scope (`blitzy/documentation/`, line 239).
-
 
 ## 2.9 References
 
@@ -1568,12 +1538,11 @@ Every file and folder below was read to establish a requirement, a constraint or
 
 No web source was consulted for this section: every statement rests on the repository's own files, and no external fact was needed.
 
-
 # 3. Technology Stack
 
 ## 3.1 Programming Languages
 
-Taskboard is written in four languages across three layers — Python, SQL (the SQLite dialect), HTML5 with Jinja2 template syntax, and CSS — and deliberately in no fifth. There is no JavaScript, no TypeScript, no compiled language and no build-time language anywhere in the tree: a census of the checkout finds 26 `.py`, 1 `.sql`, 14 `.html`, 1 `.css`, 1 `.toml` and 2 `.txt` files, and **zero** `.js`, `.json`, `.yml` or `.yaml` files.
+Taskboard is written in four languages across three layers — Python, SQL (the SQLite dialect), HTML5 with Jinja2 template syntax, and CSS — and deliberately in no fifth. There is no JavaScript, no TypeScript, no compiled language and no build-time language anywhere in the tree: a census of the checkout finds 27 `.py`, 1 `.sql`, 14 `.html`, 1 `.css`, 1 `.toml` and 2 `.txt` files, and **zero** `.js`, `.json`, `.yml` or `.yaml` files. The one `.py` file outside the application package, the suite and `seed.py` is `Welcome.py` at the repository root: a single statement, `print("Welcome to Blitzy")`, which imports nothing, is imported by nothing and declares no public surface, so it adds no fifth language, no second programming model and no component to the inventory below.
 
 ### 3.1.1 Language Inventory by Platform and Component
 
@@ -1610,7 +1579,7 @@ The repository records no decision log, so the criteria below are the ones the d
 - **One runtime for the whole product.** `README.md:11-14` states the shape: "One Python process serves the whole product" and "there is no build step". Nothing in the tree compiles, bundles or generates an artifact before the process starts.
 - **Storage with no separate install.** The persistent store is reached through the standard library's `sqlite3` (`README.md:56-57`), which is why the complete runtime dependency surface is Flask plus its mandatory closure and nothing else (`requirements.txt`).
 - **A thin client.** Every interaction is a link or a form post (`README.md:11-12`), so the browser needs no framework, no transpiler and no pinned toolchain; the one client-side dependency is the browser's own support for the four `type="date"` controls the forms render.
-- **A typed, documented Python core.** Value objects are frozen dataclasses (`app/models.py:68`, `:94`, `:116`, `:155`); every module declares an explicit `__all__` (`app/` root modules, the five service modules, the three blueprints and `seed.py`); 13 of the 16 modules under `app/` open with `from __future__ import annotations`, the three exceptions being `app/config.py` (no forward references) and the two package markers `app/blueprints/__init__.py` and `app/services/__init__.py`, which hold only docstrings. PEP 604 unions appear throughout, for example `create_app(test_config: dict[str, object] | None = None)` (`app/__init__.py:90`) and `member_id: int | None = None` (`app/blueprints/tasks.py:502`).
+- **A typed, documented Python core.** Value objects are frozen dataclasses (`app/models.py:68`, `:94`, `:116`, `:155`); an explicit `__all__` is declared by each of the enumerated modules — the `app/` root modules, the five service modules, the three blueprints and `seed.py` — and by `tests/test_config.py`, so the convention holds module by module and is not a claim about every Python file in the tree: the root-level `Welcome.py` declares none, being a single statement with no public surface. 13 of the 16 modules under `app/` open with `from __future__ import annotations`, the three exceptions being `app/config.py` (no forward references) and the two package markers `app/blueprints/__init__.py` and `app/services/__init__.py`, which hold only docstrings. PEP 604 unions appear throughout, for example `create_app(test_config: dict[str, object] | None = None)` (`app/__init__.py:90`) and `member_id: int | None = None` (`app/blueprints/tasks.py:502`).
 - **Quality gates expressible in the same language.** The suite and the coverage floor are Python packages pinned beside the framework (`requirements-dev.txt`), so one interpreter runs the application and its verification (`pyproject.toml:7-30`).
 
 ### 3.1.3 Constraints and Dependencies
@@ -1619,14 +1588,13 @@ The repository records no decision log, so the criteria below are the ones the d
 |---|---|---|
 | `requires-python = ">=3.12"` | The floor is a declared policy rather than a demonstrated syntax need: a search of the tree for constructs introduced in 3.12 (`datetime.UTC`, `itertools.batched`, `typing.override`, `Path.walk`) finds none, and every module that needs forward references already imports `from __future__ import annotations` | `pyproject.toml:5`; `app/`, `seed.py`, `tests/` |
 | The interpreter is named, not inherited | The documented commands spell the interpreter `python3.12` or `./.venv/bin/python`, and every command is run as `python -m ...` so no console script has to be on `PATH` | `README.md:71-109` |
-| Version introspeCtion must not use `flask.__version__` | That attribute is deprecated in Flask 3.1 and removed in 3.2, and Werkzeug exposes none, so versions are read through `importlib.metadata.version()` | Project Guide §F and Troubleshooting |
+| Version introspection must not use `flask.__version__` | That attribute is deprecated in Flask 3.1 and removed in 3.2, and Werkzeug exposes none, so versions are read through `importlib.metadata.version()` | Project Guide §F and Troubleshooting |
 | SQLite 3.24 or later | The single project row is written with `INSERT ... ON CONFLICT(id) DO UPDATE`, which an older library rejects | `app/services/projects.py:67-71` |
 | SQLite integers are signed 64-bit | A key outside that range cannot be bound — `sqlite3` raises `OverflowError` rather than matching no row — so `is_sqlite_integer` guards every key before the bind | `app/db.py:73-78`, `:137-159` |
 | SQL is data, never interpolation | Values are bound with `?` placeholders in every statement; identifiers are fixed in the source | `README.md:472-475`; `app/services/tasks.py:93-125` |
 | Dates and timestamps are text | Dates are ISO-8601 `YYYY-MM-DD`, timestamps are UTC text written by `datetime('now')`; the schema constrains both with `GLOB` patterns and `date()` checks | `app/schema.sql:26-35`, `:69`; `README.md:324-328` |
 | The date control is the browser's | Four `type="date"` inputs mean entry and display of the picker follow the browser's locale while the page prints its own fixed format, an asymmetry recorded as an open integration risk | `app/templates/`; `README.md:324-325`; Project Guide §6 |
 | One character-encoding convention | `app/schema.sql` is decoded as UTF-8 before `executescript`, and the middle dot joining a deadline to its relative word is written as the escape `\u00b7` | `app/db.py:189`; `app/templating.py:81` |
-
 
 ## 3.2 Frameworks &amp; Libraries
 
@@ -1709,7 +1677,6 @@ Each absence below is a decision with a stated consequence, in the order the REA
 | Production WSGI server (Gunicorn, uWSGI, waitress) | Serving the application | Flask's development server, started by `flask --app app run --host 127.0.0.1 --port 5000` | The only run mode is a single-process development server (`README.md:147-152`) |
 | ASGI / async framework (FastAPI, Starlette) | Async request handling | Synchronous WSGI request handling throughout | No concurrency beyond what the WSGI server and SQLite provide; no `async def` in the tree |
 
-
 ## 3.3 Open Source Dependencies
 
 The repository's entire open-source surface is fourteen exact pins in two files, with no lock file, no hash list and no registry configuration. Every pin is spelled `==`, so the requirements files *are* the lock: what pip installs is what the files name, with no range for a resolver to widen.
@@ -1759,7 +1726,6 @@ The test closure is complete in the same sense as the runtime one: the four pack
 | Upgrade coupling | Flask and Werkzeug are pinned as a pair, and the closure pins move with them | A framework bump is a coordinated edit of up to seven lines, followed by `pip check` and the suite |
 | Network exposure | Network access is needed only to install; the running application makes no outbound call | The installed system is fully functional with no network reachability (`README.md:62-64`) |
 
-
 ## 3.4 Third-Party Services
 
 Taskboard integrates with no third-party service of any kind. The absence is a property of the delivered code rather than an unfinished area: no HTTP client is imported anywhere in `app/`, `seed.py` or `tests/`, no socket, mail transport, broker, identity provider, telemetry SDK or cloud SDK appears in the import census, and no template references an external host.
@@ -1807,7 +1773,6 @@ flowchart LR
 - **Loopback binding is the compensating control for the missing security services.** Because no authentication, authorization, CSRF token or TLS exists, the documented run command binds `127.0.0.1` and the README records that as the condition under which those absences are acceptable (`README.md:147-152`, `:482-495`).
 - **The controls that would otherwise be a gateway's job are in the code.** Every statement binds its values (`README.md:472-475`), Jinja autoescaping is never bypassed and no template applies `|safe` (`README.md:476-478`), and the session cookie is `HttpOnly` with `SameSite=Lax` (`app/config.py:56-57`).
 - **Adding any service later would touch a narrow, stated set of places.** The configuration surface is two variables with defaults (`app/config.py:53-59`), so a credential or endpoint would need a third; the cookie is signed by `SECRET_KEY`, so a shared deployment needs a real key; and any authenticated capability would have to introduce the account, session and CSRF layers that the current contract deliberately omits.
-
 
 ## 3.5 Databases &amp; Storage
 
@@ -1923,7 +1888,6 @@ erDiagram
 - **Concurrency** is that of one file: WAL allows readers during a write, one writer holds the lock at a time, and a statement that cannot take the lock waits up to 30 seconds before SQLite reports the database as locked — which surfaces as the 500 page, not as a retry message (`app/db.py:20-25`, `:57-62`).
 - **Failure handling** for storage is centralised: an unusable `DATABASE` path, a folder that cannot be created and a schema that cannot be applied all arrive as one `ClickException` naming the setting, the resolved path, the library's reason and the recovery command (`app/__init__.py:140-143`, `:168-172`; `app/db.py:86-94`, `:221-246`).
 
-
 ## 3.6 Development &amp; Deployment
 
 Development is a five-command local workflow over a virtual environment; there is no build step, no container, no pipeline and no deployment target. The toolchain is deliberately as small as the dependency set: a Python interpreter, pip, pytest and coverage.
@@ -1938,7 +1902,7 @@ Development is a five-command local workflow over a virtual environment; there i
 | Test runner | pytest, invoked as `./.venv/bin/python -m pytest` from the repository root; `testpaths` and `pythonpath` set so `app`, `seed` and `conftest` import under both `python -m pytest` and bare `pytest` | `pyproject.toml:7-11` |
 | Coverage | `addopts = "--cov=app --cov-branch --cov-report=term-missing"` with `fail_under = 85`, `precision = 2`, `show_missing = true` and two `exclude_lines` | `pyproject.toml:12-30` |
 | Iteration loop | `pytest tests/test_tasks.py -q --no-cov` for a single module; `--no-cov` is documented as an iteration convenience, not a finishing check | `README.md:196-201`; Project Guide §F |
-| Syntax check | `python -m compileall -q app tests seed.py` — the fastest whole-tree check, silent on success | Project Guide §F |
+| Syntax check | `python -m compileall -q app tests seed.py Welcome.py` — the fastest whole-tree check, silent on success; the root-level `Welcome.py` is named explicitly because pytest neither collects it nor covers it | Project Guide §F; `pyproject.toml:7-8` |
 | Environment check | `python -m pip check`; version inspection through `importlib.metadata.version()` | Project Guide §F |
 | Linter, formatter, type checker, security scanner | None configured. `pyproject.toml` carries only `[project]`, `[tool.pytest.ini_options]`, `[tool.coverage.run]` and `[tool.coverage.report]`; style is honoured by inspection | `pyproject.toml`; Project Guide §F |
 | Editor and OS noise | Ignored rather than configured: `.idea/`, `.vscode/`, `.DS_Store`, `Thumbs.db` | `.gitignore` |
@@ -1956,7 +1920,7 @@ Development is a five-command local workflow over a virtual environment; there i
 
 | Capability | Present | Evidence |
 |---|---|---|
-| CI configuration (GitHub Actions, GitLab CI, Jenkins) | No — the repository contains no `.github/` directory, no workflow file, and not a single `.yml` or `.yaml` file | Checkout inventory: 26 `.py`, 1 `.sql`, 14 `.html`, 1 `.css`, 1 `.toml`, 2 `.txt` |
+| CI configuration (GitHub Actions, GitLab CI, Jenkins) | No — the repository contains no `.github/` directory, no workflow file, and not a single `.yml` or `.yaml` file | Checkout inventory: 27 `.py`, 1 `.sql`, 14 `.html`, 1 `.css`, 1 `.toml`, 2 `.txt` |
 | Automated gate on a change | No — the 85 % coverage floor is enforced only when someone runs `pytest`, because `addopts` applies it locally | `pyproject.toml:12-30`; Project Guide §6 records "no pipeline" as an accepted operational gap |
 | Containerization | No — no `Dockerfile`, no `docker-compose.*`, no image build step | Checkout inventory; Project Guide §9 "no container, database server, broker, queue or VPN is involved" |
 | Infrastructure as code | No — no `*.tf`, no cloud templates, no provisioning scripts | Checkout inventory |
@@ -1990,7 +1954,6 @@ flowchart TD
 - **Deployment prerequisites are therefore: CPython 3.12, pip access to PyPI at install time, a writable directory for the SQLite file, and a free loopback port.** Nothing else — no database server, no broker, no credential, no network route at run time — is required.
 - **Production posture is a recorded gap, not a hidden one.** The Project Guide lists the absence of a pipeline, a production WSGI server, a migration path, structured logging and monitoring, together with the missing account and CSRF layers, as accepted scope decisions to address before any shared deployment (Project Guide §6 and §8).
 
-
 ## 3.7 References
 
 Every version, path, constraint and absence asserted in this section was read from the checkout below. No web source was consulted; the only external facts are the dependency metadata that the pinned distributions themselves declare (Flask 3.1.3's and Werkzeug 3.1.9's required versions and license fields, read through `importlib.metadata`), plus a dry-run resolution of the two requirements files against the default PyPI index to confirm the pins install on CPython 3.12.
@@ -2017,7 +1980,6 @@ Every version, path, constraint and absence asserted in this section was read fr
 - `tests/` and `tests/conftest.py` - the suite's structure, the per-test temporary SQLite database, the fixed test secret key, and the deliberate absence of `pytest-flask`
 - `tests/test_filters.py`, `tests/test_validation.py` - the direct use of `werkzeug.exceptions.BadRequest` and `werkzeug.datastructures.MultiDict` that shows the Werkzeug dependency in tests
 - `blitzy/documentation/Project Guide - edb81910-6bfc-43b6-9d36-98820f6a276c.md` - the recorded prerequisites (CPython 3.12.3, SQLite 3.45.1, no container or network), the technology version appendix, the developer tools guide (compileall, `pip check`, `importlib.metadata`), the `flask.__version__` removal notice, and the accepted absence of a pipeline, production WSGI server, migrations and monitoring
-
 
 # 4. Process Flowchart
 
@@ -2121,7 +2083,6 @@ The `sqlite3.Row` → frozen-dataclass step is `Task.from_row`, `Comment.from_ro
 | `seed-db` load | Operator | Drop the four tables → `executescript` the schema → insert the project → `executemany` members → read member ids back → `executemany` tasks → read task ids back → `executemany` comments → `COMMIT` → print the summary | One connection context manager: commit on success, rollback on error, so a half-written dataset is never left behind (`seed.py:346-349`) |
 
 The seed's dangling-reference checks are part of the sequence: a member email the dataset names but the member list does not hold raises `ValueError` naming the email (`seed.py:300-319`), and a task row count that does not match the dataset raises `RuntimeError` (`seed.py:420-427`). Both fail the command rather than writing a partial board.
-
 
 ## 4.2 Flowchart Requirements
 
@@ -2231,7 +2192,6 @@ The database restates two of these as a last line of defence: `status` carries `
 | Seed run | One `date.today()` reading resolves every day offset | A run cannot place the twelve tasks on two different days | `seed.py:341`, `446-449` |
 | Server model | One process, Werkzeug development server, loopback only | No worker pool, no timeout policy and no concurrency control beyond the SQLite pragmas above | `README.md` Run section |
 
-
 ## 4.3 Technical Implementation
 
 ### 4.3.1 State Management
@@ -2315,7 +2275,6 @@ Every flash the codebase emits carries the `success` category — `Task created.
 | Seed run from the wrong directory | `seed.py was not found at the repository root; run this command from there.` | Re-run from the repository root |
 | Unexpected 500 | The application's own 500 page, with navigation intact | Re-issue the request; the failed request committed nothing, because the commit follows the single statement and the connection is closed at teardown |
 | GET of a write-only action | A 302 to the task's detail page | None needed — the redirect lands the reviewer where the action belongs |
-
 
 ## 4.4 Required Diagrams
 
@@ -2918,7 +2877,6 @@ No diagram in this section carries a timeout hop, because no workflow waits on a
 
 What the specification deliberately does not state: there is no request-latency target, no throughput figure, no availability objective and no scheduled job whose interval could be documented. The deployment described by the product is one loopback-only development server with one SQLite file (`README.md` Run section), so the only bounded wait in the whole system is the 30-second busy timeout, and the only thing a client can observe as slow is a page that has to wait behind a writer.
 
-
 ## 4.5 References
 
 Every claim in this section was read out of the following files, plus a set of direct executions against a temporary SQLite file (start-up bootstrap, a seeded board, and the writes described in Sections 4.1 and 4.3).
@@ -2959,14 +2917,13 @@ Every claim in this section was read out of the following files, plus a set of d
 
 No external web source was consulted; every fact here comes from the repository, and the framework behaviours described (Flask adding HEAD to GET rules, SQLite applying a column default on `INSERT` only) are the ones the repository's own comments record and its tests exercise.
 
-
 # 5. System Architecture
 
 ## 5.1 High-Level Architecture
 
 ### 5.1.1 System Overview
 
-Taskboard is a **single-process, server-rendered, three-tier monolith** written in Python 3.12 on Flask 3.1.3, persisted in **one SQLite file** and served by one Python process. Every interaction is an HTML link or an HTML form post: no page ships a script, no route answers JSON, and no asset is compiled (`README.md:11-14`). The whole deliverable is the `taskboard` distribution at version `0.1.0` (`pyproject.toml`), built from the root folders `app/` (application package), `seed.py` (sample dataset), `tests/` (pytest suite) and `blitzy/documentation/` (delivery report).
+Taskboard is a **single-process, server-rendered, three-tier monolith** written in Python 3.12 on Flask 3.1.3, persisted in **one SQLite file** and served by one Python process. Every interaction is an HTML link or an HTML form post: no page ships a script, no route answers JSON, and no asset is compiled (`README.md:11-14`). The whole deliverable is the `taskboard` distribution at version `0.1.0` (`pyproject.toml`), built from the root entries `app/` (application package), `seed.py` (sample dataset), `tests/` (pytest suite), `Welcome.py` (a standalone greeting script — one `print("Welcome to Blitzy")` statement that imports nothing, is imported by nothing and takes part in none of the layers below) and `blitzy/documentation/` (three files: the delivery report for the application build, `Project Guide - edb81910-…`, which is the report cited throughout this specification; the delivery report for the greeting-script change, `Project Guide - cbf0ec48-…`; and `Technical Specifications.md`).
 
 **Architecture style.** A **layered, dependency-ordered architecture** with a **composition root**, inside one deployable unit:
 
@@ -3087,7 +3044,6 @@ flowchart LR
     Env -->|"read once at start-up"| App
     Operator -->|"Click command"| App
 ```
-
 
 ## 5.2 Component Details
 
@@ -3389,7 +3345,6 @@ sequenceDiagram
     Note over Templates: The redirect target is rebuilt with url_for from validated values only, never from the request
 ```
 
-
 ## 5.3 Technical Decisions
 
 ### 5.3.1 Architecture Style Decision
@@ -3503,7 +3458,6 @@ The controls present are those a loopback-only, credential-free test application
 | ADR-12 | **No authentication, no authorization, no CSRF tokens; loopback binding in every documented command** | Accepted by design at High severity. The absence shapes two parts of the contract — assignee and comment author are explicit, validated form fields |
 
 **Why the 405 handler exists.** A rejected data-entry post re-renders its own form at 200, so the address bar keeps the posted path. A `GET` of that same path — a bookmark, a hand-typed URL, a reload whose resubmission was cancelled — would otherwise be answered by Werkzeug's own 405 page, outside the application shell. The handler installed in `create_app` matches the path against the URL map as the post it would have answered and redirects to that task's page, leaving every other method mismatch to Werkzeug (`app/__init__.py:55-87,197-214`).
-
 
 ## 5.4 Cross-Cutting Concerns
 
@@ -3627,7 +3581,6 @@ Recovery rests on one property: **the database is disposable**. `instance/` is n
 
 There is no point-in-time recovery, no WAL checkpointing policy beyond SQLite's own, no automated snapshot and no migration path across schema versions — a schema change is a rebuild by definition, because the single DDL file carries its own drops. The compensating control is that the entire state can be regenerated from `seed.py` in one command, which is why the design can treat the file as disposable; it also means the system holds no record worth backing up, and the delivery report's recommendation is the same one the risk register gives for every other operational gap: any deployment beyond a single loopback-bound reviewer is new scope (`blitzy/documentation`, lines 241-243).
 
-
 ## 5.5 References
 
 - `app/__init__.py` — the composition root: `create_app` and its eight-step assembly order, the write-only-endpoint set and `_task_id_for_write_action`, the five template globals, the 400/404/500 handlers, the 405 recovery handler, and the INFO/DEBUG start-up records.
@@ -3658,7 +3611,6 @@ There is no point-in-time recovery, no WAL checkpointing policy beyond SQLite's 
 - `README.md` — the architecture statement, requirements, install/seed/run/test commands, the route table, the interface conventions, the project layout and the security notes.
 - `.gitignore` — the ignored `instance/` folder, `*.sqlite3` and its WAL sidecar patterns, bytecode, build and test output.
 - `blitzy/documentation/Project Guide - edb81910-6bfc-43b6-9d36-98820f6a276c.md` — the delivery report: the recorded 503-case / 99.62% coverage run, the uncovered write-lock path, the risk register rows for the write-lock 500, the published `SECRET_KEY` fallback and the absent authentication/CSRF controls, the excluded production posture, and the readiness verdict for a local single-user application.
-
 
 # 6. SYSTEM COMPONENTS DESIGN
 
@@ -3692,7 +3644,6 @@ There is no point-in-time recovery, no WAL checkpointing policy beyond SQLite's 
 | Failover, redundancy, degradation | No failover, no redundancy, page-level degradation | Disposable database rebuilt by `init-db`/`seed-db`; empty states and in-shell error pages (§6.1.4) |
 
 **Scope note.** Two adjacent areas are specified elsewhere and are referenced rather than repeated here: the layering, component inventory and request/data flows are in §5.1 High-Level Architecture and §4.1 System Workflows, and the observability, error-handling, authentication, performance-SLA and disaster-recovery tables are in §5.4 Cross-Cutting Concerns (notably §5.4.3 and §5.4.6). The deployment model — development server only, loopback binding, two defaulted environment variables — is in §3.6 Development & Deployment.
-
 
 ### 6.1.2 Service Components
 
@@ -3759,7 +3710,6 @@ Service calls per request are few and fixed, which is the whole cost model of th
 
 Idempotency stands in for retry safety where it matters most: `projects.save_project` is one `INSERT … ON CONFLICT(id) DO UPDATE`, so a first save and a repeated save take the same path, and `app/schema.sql` carries its own child-first `DROP TABLE IF EXISTS` statements, so `init-db`, the start-up bootstrap and `seed-db` can each execute the whole file again and land on the same four tables and four indexes.
 
-
 ### 6.1.3 Scalability Design
 
 **Horizontal and vertical scaling approach.** Scaling is vertical only, and the repository states no worker, thread, process or pool setting anywhere.
@@ -3811,7 +3761,6 @@ Idempotency stands in for retry safety where it matters most: `projects.save_pro
 | Isolation between checkouts | The Project Guide writes to a database block of a checkout from a ten-port block | Give each checkout its own `DATABASE`; never point two checkouts at one file expecting coordination |
 | Change cost | The suite is recorded at 503 cases in roughly 25 seconds against per-test temporary databases | Capacity work can be validated per change without a staging environment |
 
-
 ### 6.1.4 Resilience Patterns
 
 **Fault tolerance mechanisms.** Resilience is built from database semantics and explicit handling at each layer boundary rather than from infrastructure. Every mechanism below is exercised by the test suite unless stated otherwise.
@@ -3858,7 +3807,6 @@ Not present, and recorded as such in the Project Guide: backups, snapshots, poin
 | Finished work past its deadline | Excluded from the overdue bucket, so a completed task is never reported late | `app/services/tasks.py`, `_COMPLETED_STATUS` |
 
 What the system does **not** offer: no read-only mode, no partial-capability disable, no write queue or deferred write, no user-visible retry guidance when the busy timeout is exhausted, and no degraded-capability banner. A failure either renders a page inside the shell or, for the exhausted write lock, becomes the generic 500 page — the gap the delivery report tracks as its open High-severity write-path item.
-
 
 ### 6.1.5 Required Diagrams
 
@@ -3973,7 +3921,6 @@ flowchart TD
 
 All three diagrams describe the same deployment truth: no arrow crosses a process or network boundary except the browser-to-server hop, which is why none of them contains a registry, balancer or replica node.
 
-
 ### 6.1.6 References
 
 - `app/__init__.py` — the composition root: blueprint registration without `url_prefix`, the 400/404/405/500 handlers, the start-up schema bootstrap inside an application context, and the start-up log records.
@@ -4009,7 +3956,6 @@ All three diagrams describe the same deployment truth: no arrow crosses a proces
 
 No web sources were consulted; every statement in this section is grounded in the repository files listed above.
 
-
 ## 6.2 Database Design
 
 ### 6.2.1 Applicability and Storage Model
@@ -4039,7 +3985,6 @@ No web sources were consulted; every statement in this section is grounded in th
 | Dates are deadline arithmetic, not instants | Dates are `TEXT` in ISO-8601 `YYYY-MM-DD` form so lexical comparison is chronological; timestamps are UTC `TEXT` written by `datetime('now')` | 
 
 **Scope note.** Engine-level configuration, the `DATABASE` setting and the session-cookie store are specified in §3.5 Databases & Storage; the persistence kernel's role inside the service architecture is specified in §6.1 Core Services Architecture. This section covers the data model itself: entities and relationships, indexes and constraints, migration and archival posture, compliance properties, and the query and concurrency techniques that make the store perform.
-
 
 ### 6.2.2 Schema Design
 
@@ -4169,7 +4114,6 @@ The schema deliberately omits the `start_date <= end_date` rule and its message:
 | Identifiers | `INTEGER PRIMARY KEY` (rowid alias) | Auto-assigned on insert, and every id read from a request is range-checked by `db.is_sqlite_integer` before binding (`app/db.py:137-159`) |
 | Absence | `NULL` for `assignee_id`, `project_id`, `deadline`; `''` for optional text | An unassigned task stays in the list with `assignee_name` `None` (the `LEFT JOIN` in `_TASK_SELECT`), and `deadline IS NULL` is the "No deadline" bucket (`app/services/tasks.py:93-100`, `:215-216`) |
 
-
 ### 6.2.3 Indexes and Constraints
 
 **Indexing strategy.** The DDL states its own rule: "One index per read path: the status filter and the dashboard aggregate, the assignee filter, the deadline buckets, and a task's comment list" (`app/schema.sql:84-89`). Four single-column indexes exist for exactly four predicates, plus the implicit indexes SQLite creates for the primary keys and the one `UNIQUE` constraint.
@@ -4216,7 +4160,6 @@ The plans above were read with `EXPLAIN QUERY PLAN` against a database built fro
 | Defaults (9) | Six timestamp defaults of `datetime('now')`, two `''` descriptions, one `'pending'` status | Applied on `INSERT` only — never on `UPDATE`, which is why both task write paths bind the status explicitly (`app/services/tasks.py:63-67`, `:316-322`) |
 
 Because the foreign-key pragma is per connection and off by default, it is a design property of this application that referential integrity depends on every connection opener enabling it. Both openers do: `app/db.py:128` for every request and CLI command, `seed.py:353` for the loader's own connection. A tool that opened the file without the pragma could insert an orphan comment, which is why `app/services/comments.py:49-52` additionally checks task existence before inserting rather than relying on the foreign key alone.
-
 
 ### 6.2.4 Data Management
 
@@ -4279,7 +4222,6 @@ This is a deliberate consequence of the product's scope — a single-project boa
 | Dashboard counts | Not cached at all — recomputed per render | n/a; the blueprint documents that the service calls sit in the view body "rather than at module level or behind a cache", so no counter can go stale (`app/blueprints/dashboard.py:12-17`; `app/services/metrics.py:1-18`) |
 
 The absence of a cache is the caching policy: every displayed figure is derived from the current rows by at most two indexed statements, so a create, an assignment or a status change is visible on the next page load with no invalidation path to maintain.
-
 
 ### 6.2.5 Compliance Considerations
 
@@ -4347,7 +4289,6 @@ The Project Guide records no self-healing as an accepted operational risk: a dat
 | Network | The documented run command binds the loopback address only |
 | Field-level validation | Not a security control but the only gate on stored values: length bounds, closed status set, member existence checks and date formats are enforced in `app/validation.py` before a statement runs |
 
-
 ### 6.2.6 Performance Optimization
 
 **Query optimization patterns.** Six techniques are visible in the code and account for the whole performance design; nothing is tuned by configuration, because SQLite has almost nothing to tune here beyond journal mode and lock timeout.
@@ -4399,7 +4340,6 @@ The Project Guide records no self-healing as an accepted operational risk: a dat
 | Schema application | The whole DDL runs as one `executescript` (`app/db.py:191`), which is the only other multi-statement batch |
 
 **Capacity envelope implied by the design.** The seeded board — 1 project, 5 members, 12 tasks, 8 comments — costs two to four statements per page, each index-served. Growth in tasks is absorbed by indexed filters and a grouped aggregate; growth that would matter is unbounded result materialisation (the list has no paging), Taskboard's meaning of "one project" being fixed by `CHECK (id = 1)`, and write contention, since SQLite admits one writer at a time behind the 30-second busy timeout.
-
 
 ### 6.2.7 Required Diagrams
 
@@ -4526,7 +4466,6 @@ flowchart TB
 
 The four diagrams describe one store: a single file that every arrow reaches in-process, with no arrow crossing a network boundary. That is why the replication figure has nothing to draw on the right-hand side, and why the backup posture is a rebuild procedure rather than a copy.
 
-
 ### 6.2.8 References
 
 - `app/schema.sql` — the complete DDL: four tables, four indexes, the child-first `DROP TABLE IF EXISTS` statements, `CHECK (id = 1)`, the date `GLOB`/`date()` checks, `member.email UNIQUE`, the closed status `CHECK`, `ON DELETE CASCADE` on `comment.task_id`, and the `datetime('now')` defaults.
@@ -4557,7 +4496,6 @@ The four diagrams describe one store: a single file that every arrow reaches in-
 
 Schema execution, catalogue inspection (`sqlite_master`), constraint-violation and cascade behaviour, and the `EXPLAIN QUERY PLAN` outputs quoted in §6.2.3 were verified by running `app/schema.sql` against a scratch SQLite 3.45.1 database during this review. No web sources were consulted; every statement is grounded in the repository files listed above.
 
-
 ### 6.2.9 Partitioning Approach
 
 **Partitioning approach.** No partitioning, sharding or multi-database topology exists, because SQLite offers no native table or range partitioning and the design never needed one. A repository-wide search for `ATTACH`, `CREATE TEMP` and `PRAGMA user_version` returns nothing; the schema declares no tenant, workspace or partition-key column; and every statement in the five service modules targets the single attached database. Four properties play the role partitioning would play in a larger system.
@@ -4572,7 +4510,6 @@ Schema execution, catalogue inspection (`sqlite_master`), constraint-violation a
 Three consequences follow, and they explain why the schema can stay as small as it is. No query needs a partition key, so the four single-column indexes cover every read path (§6.2.3). Cross-entity consistency is free — a comment, its task and its author always live in one file, so `ON DELETE CASCADE` and foreign-key enforcement work without a distributed transaction. And the scaling unit is the whole host: a second partition means a second database file served by a second checkout, never a second server holding part of the same board (§6.1 Scalability Design).
 
 Replication and backup remain absent by design and are documented in §6.2.5 and Figure 6.2-4: the file is the only copy, and recovery is a rebuild from `app/schema.sql` plus `seed.py`.
-
 
 ## 6.3 Integration Architecture
 
@@ -4600,7 +4537,6 @@ The section is nevertheless load-bearing, because the system does implement **in
 | Template and static delivery | The same process | `app_path` in `app/templating.py:304-330` and the `/static/<path:filename>` rule | In-process |
 
 **Scope note.** The third-party service inventory and its substitutes are in §3.4; service boundaries, scalability and resilience in §6.1; the schema, indexing and data management in §6.2; the run model and configuration in §3.6. This section covers what those sections do not: the wire contract as an API, the message mechanism the application actually uses, the absence of any gateway or external contract, the flows that cross a boundary, and the diagrams that place all of it on one page.
-
 
 ### 6.3.2 API Design
 
@@ -4672,7 +4608,6 @@ Two bounds apply to any request body and are inherited rather than configured: `
 - **The suite is the executable contract.** The recorded run is 503 passing cases (`README.md:184-194` tabulates what each module proves), covering every endpoint shape, the rejection of every rule, and the direct calls no request can reach.
 - **There is no machine-readable description.** No OpenAPI, Swagger, JSON Schema, RAML or generated reference exists, and none is needed: there is no JSON payload to describe.
 
-
 ### 6.3.3 Message Processing
 
 **Event processing patterns.** There are none. No domain event, event bus, dispatcher or subscriber exists: a search of `app/` and `seed.py` finds no `blinker.Signal` defined or connected, so the `blinker` pin in `requirements.txt` is Flask's own start-up requirement and nothing more. Nothing is emitted, published or handled asynchronously, and a service call returns a value the caller must act on inside the same request — `app/services/__init__.py` states that the layer holds no web object, so the blueprint alone decides what the returned value means for the response.
@@ -4733,7 +4668,6 @@ The seed path is the only true batch load, and `seed.py:322-450` performs it in 
 | A misconfigured or corrupt database | `click.ClickException` naming the setting, the resolved path, the library's reason and the recovery command; exit status 1 | `db.unusable_database_error` (`app/db.py:221-246`) | No self-repair attempted |
 | An unknown service-level value | `ValueError` raised fail-closed rather than a widened query | `list_tasks` deadline bucket (`app/services/tasks.py:217-224`) | No |
 
-
 ### 6.3.4 External Systems
 
 **Third-party integration patterns.** There are none at run time, and the absence is absolute rather than partial: no HTTP client is imported, no webhook or callback endpoint exists to receive a push, no signature verification code exists because there is nothing to verify, and no scheduled export or import runs. The single third-party interaction in the project's whole life is the install step against PyPI, resolving the seven exact runtime pins and the seven test pins — after which a running instance needs no egress rule, proxy setting, certificate bundle or credential. The Project Guide states the runtime posture in the same terms: "It reads no credential, calls no third-party service and has no deployment target; both environment variables have working defaults" (line 52), and its port reference records disk and network dependencies as "none" because "No container, database server, broker, queue or VPN is involved" (line 254).
@@ -4770,7 +4704,6 @@ The application also assumes it owns the file: `ensure_schema` applies the schem
 | The SQLite schema above | The process, `seed.py`, and any external SQLite client | `app/schema.sql` | Rebuilt rather than migrated |
 
 No service-level objective, retry agreement, timeout budget or idempotency key accompanies any of them, because nothing in the system waits on a peer: the only wait in the whole design is SQLite's 30-second busy timeout on the local file.
-
 
 ### 6.3.5 Integration Flows and Sequence Diagrams
 
@@ -4864,7 +4797,6 @@ sequenceDiagram
 ```
 
 A fourth interaction is worth one line because it is the only one that recovers rather than refuses: a `GET` or `HEAD` aimed at `/tasks/<id>/status`, `/assign` or `/comments` is matched against the URL map as the post it would answer, and the caller is redirected to that task's detail page instead of receiving Werkzeug's bare 405 (`app/__init__.py:58-87`, `:197-214`). Measured: `302` with `Location: /tasks/1`.
-
 
 ### 6.3.6 Required Diagrams
 
@@ -4981,7 +4913,6 @@ flowchart TD
 
 Read together, the diagrams make the same claim the delivery report does: no arrow crosses a process or network boundary except the browser's own request, and every node that a distributed deployment would add — gateway, broker, worker, registry, external API — is drawn as absent rather than omitted.
 
-
 ### 6.3.7 External Dependency Inventory
 
 The dependency set is complete and small enough to state in full. Both files pin exact versions, with the role of each pin recorded as an inline comment, and there is no lock file, constraints file, vendor directory or private index configured — so an audit for third-party integration surfaces is answered by these fourteen rows.
@@ -5011,7 +4942,6 @@ The dependency set is complete and small enough to state in full. Both files pin
 | Pygments | 2.21.0 | Terminal colouring for test output | No |
 
 Three facts complete the inventory. **Nothing is fetched at run time**: the only network dependency in the project's life is `pip` resolving these pins from the default PyPI index, so a running instance needs no egress rule, proxy, certificate bundle or credential. **The standard library carries the rest**: `sqlite3` for storage, `datetime` for dates and timestamps, `os` and `pathlib` for paths, `logging` for the records, `dataclasses` and `typing` for the value objects, `contextlib` for the seed connection, and `urllib.parse` in one test only. **No dependency has an integration obligation**: none of the seven runtime packages opens a socket, dials a registry, emits telemetry or requires a credential, which is why the external-service inventory in §3.4 could be written as a table of absences rather than of clients.
-
 
 ### 6.3.8 References
 
@@ -5046,7 +4976,6 @@ Three facts complete the inventory. **Nothing is fetched at run time**: the only
 - `app/` - the package that holds every component named in the diagrams; `app/blueprints/`, `app/services/`, `app/templates/` and `tests/` are the layers and the suite those diagrams and tables reference.
 
 No web sources were consulted; every statement in this section is grounded in the repository files listed above.
-
 
 ## 6.4 Security Architecture
 
@@ -5088,7 +5017,6 @@ In place of the framework controls a multi-user product would carry, Taskboard f
 | Excluded production posture: accounts, CSRF tokens, pipeline, production WSGI server, migrations, monitoring | Stated as new scope, not unfinished work | Guide lines 241-243: "ready as a local, single-user test application, and not yet ready as a shared service" |
 
 The authentication and authorization facts summarised here are introduced in §5.4.4 Cross-Cutting Concerns; this section owns their mechanism-level detail, the control matrix and the diagram set.
-
 
 ### 6.4.2 Authentication Framework
 
@@ -5144,7 +5072,6 @@ Because no state-changing request depends on a cookie, a cross-origin form post 
 Password policy is **not applicable**: the system holds no password, no password hash and no secret question. There is no `password` column in `app/schema.sql`, no password input in any of the fourteen templates, and no hashing, salting or key-derivation library in the dependency set — the seven runtime pins are Flask, Werkzeug, Jinja2, itsdangerous, MarkupSafe, click and blinker (`requirements.txt`), none of which is a credential library. Consequently there is no minimum length, complexity rule, rotation interval, lockout threshold, reset flow or breach-list check to document.
 
 The one secret the system does hold is `SECRET_KEY`, an application-level signing key rather than a user credential; its sourcing, default and rotation position are documented in §6.4.4.2. Should accounts ever be added, the reuse this design already offers is the single input boundary and the fixed message vocabulary in `app/validation.py`, which would give credential fields the same parse-and-reject treatment as every other control.
-
 
 ### 6.4.3 Authorization System
 
@@ -5221,7 +5148,6 @@ There is no request log of the application's own, no correlation id, no log file
 
 Attribution is structurally impossible even at the data layer: because no table holds a creator or editor column, the stored `created_at` and `updated_at` values (SQLite `datetime('now')` defaults, UTC) record *when* a row appeared or changed, never *who* changed it, and a status change, assignment or comment leaves no before-and-after trace. Any reconstruction of past state depends on an external copy of the database file — and the file is treated as disposable and rebuildable from `seed.py` (`README.md:460-466`), so no such history is retained. Restoring a real audit trail would require an actor concept (an account model) plus an append-only record, both of which the delivery report classifies as new scope for any shared deployment (guide lines 241-243).
 
-
 ### 6.4.4 Data Protection
 
 Data protection in Taskboard is **file-permission based and nothing more**: one plaintext SQLite file on the operator's own disk, served over plain HTTP on the loopback interface, with no encryption layer at either end. What the application does control is the shape of the data it accepts, the way it leaves the process, and the amount of internals any failure reveals.
@@ -5297,7 +5223,6 @@ The controls a compliance programme looks for in a data-handling layer are, in t
 
 No compliance artefact ships with the repository: `README.md` contains no mention of compliance, privacy, retention, GDPR, PCI, HIPAA or audit, and no retention or deletion policy is documented anywhere. The applicable regimes are assessed in §6.4.6.
 
-
 ### 6.4.5 Security Control Matrix
 
 The matrix below is the consolidated view of every security control that exists in Taskboard, the control that is deliberately absent, and the residual risk each leaves. "Implemented" means the behaviour is in the code and exercised by the suite; "Absent — accepted" means the delivery report records the gap as a decision with a named compensating control.
@@ -5328,7 +5253,6 @@ The matrix below is the consolidated view of every security control that exists 
 | Dependency management | Seven exact runtime pins, seven dev pins; no lock file, no scanner | `requirements.txt`, `requirements-dev.txt`; guide line 438 | No automated advisory or vulnerability scan |
 
 **Security verification.** Controls are proven by the suite rather than by a scanner: `tests/test_comments.py:772-796` asserts stored markup is rendered escaped, `tests/test_config.py:121-157` pins the configuration defaults and the two environment variables, `tests/test_validation.py` drives every parser directly with no client, and the write-ordering rules are covered through the HTTP surface in `tests/test_tasks.py` and `tests/test_filters.py`. The delivery report records the suite at 503 passing cases and 99.62% branch coverage against an 85% floor, and records separately that the project configures "no linter, formatter or security scanner" by design (guide line 438).
-
 
 ### 6.4.6 Compliance Requirements
 
@@ -5364,7 +5288,6 @@ The matrix below is the consolidated view of every security control that exists 
 - Set `SECRET_KEY` explicitly for any run more than local, so session cookies are not signed with a published literal (guide line 203).
 - Add an account model, function- and object-level authorization, an audit record and CSRF tokens before the application is shared or networked; the delivery report treats all four as new scope (guide lines 241-243).
 - Add a production WSGI server, TLS termination and security response headers before any non-loopback exposure, since none of the three exists today (§6.4.4.4).
-
 
 ### 6.4.7 Security Diagrams
 
@@ -5474,7 +5397,6 @@ The trust boundaries the design does rely on are three, and none of them is enfo
 | Process and filesystem | The SQLite file from other local users | OS file permissions on `instance/`; no application-level control |
 | Browser and cookie store | Flash text from page script | `HttpOnly` and `SameSite=Lax` cookie flags (`app/config.py:56-57`) |
 
-
 ### 6.4.8 References
 
 - `app/config.py` — the five-key configuration mapping, `DEV_SECRET_KEY = "dev-only-insecure-secret-key"`, the `DATABASE` default, and the `SESSION_COOKIE_SAMESITE` / `SESSION_COOKIE_HTTPONLY` settings that are the system's only cookie controls.
@@ -5509,7 +5431,6 @@ The trust boundaries the design does rely on are three, and none of them is enfo
 
 No web sources were consulted; every statement in this section is grounded in the repository files listed above or in a command run against this checkout.
 
-
 ## 6.5 Monitoring and Observability
 
 ### 6.5.1 Applicability Determination and Monitoring Posture
@@ -5537,7 +5458,6 @@ Three consequences follow, and each is treated in the sub-sections below rather 
 - **The only quantitative surface is the product's own dashboard.** The four counts at `/` are recomputed from the `task` table on every request (`app/services/metrics.py:65-117`), which makes them the system's business metric and its only numeric health indicator; they are not exported anywhere.
 
 Readers requiring the surrounding context are directed to §5.4.1 and §5.4.2 for the cross-cutting inventory of signals and log records, §5.4.5 for the performance posture, §5.4.6 for recovery procedures, §3.6 for the development and deployment toolchain, and §6.4 for the security controls that bound who can reach the port. The remainder of this section applies the monitoring lens to those same facts: the infrastructure that exists, the observability patterns the code supports, the exact signal definitions with operator thresholds, the service-level commitments that are and are not made, and the incident-response practice the documented commands imply.
-
 
 ### 6.5.2 Monitoring Infrastructure
 
@@ -5603,7 +5523,6 @@ The macro emits a single anchor — `<a class="metric" href="…"><strong>{{ val
 | Project section | Stored project name, description and dates | `No project details yet.` plus the edit form | `app/templates/dashboard.html:79-…` |
 
 The dashboard reports only the present state. It holds no history, no delta, no trend and no timestamp, and it recomputes both its metric mapping and its project panel on every request precisely so that no stale figure can be shown (`app/blueprints/dashboard.py:12-16`). §6.5.7 draws this layout, the monitoring architecture and the alert path.
-
 
 ### 6.5.3 Observability Patterns
 
@@ -5672,7 +5591,6 @@ No capacity metric, headroom calculation or growth projection is recorded. The c
 
 Capacity is therefore managed by *resetting* rather than by measuring: the file is disposable, and `flask --app app seed-db` restores the documented board in one command (`README.md:123-143`).
 
-
 ### 6.5.4 Metric Definitions and Alert Thresholds
 
 Because nothing measures, every threshold below is an **operator convention applied to a signal the system already emits**. The counts are per terminal session or per browser session, since no component aggregates occurrences. Each row names a signal that exists in the code, the smallest condition an operator should react to, and the documented action that resolves it.
@@ -5722,7 +5640,6 @@ Every response carries a meaning an operator can act on, and the meanings are fi
 
 No row is evaluated by software. There is no rule engine, no notification channel and no acknowledgement state; the matrix documents the judgement a single operator applies while watching the terminal the server was started in.
 
-
 ### 6.5.5 SLA Requirements
 
 **No service-level agreement is stated anywhere in the repository** — not in `README.md`, not in `pyproject.toml`, not in the delivery report. The only commitments that exist are the guarantees the code and the test suite enforce, and one enforced numeric threshold: the coverage floor. The table below is the complete inventory, with the enforcement mechanism for each.
@@ -5749,7 +5666,6 @@ Three consequences follow directly, and they should be read as the operative SLA
 3. **Durability is deliberately traded for reproducibility.** Because no backup, snapshot or export exists, the recovery point is "the seeded dataset", and any hand-entered task or comment not in `seed.py` is lost on recovery (`README.md:458-466`).
 
 Committing a real SLA would first require the four capabilities this system does not have: an availability probe, a metric export, an aggregation and retention layer, and an alerting path with an owner. The delivery report records the same conclusion, listing monitoring among the exclusions that make any deployment beyond a single loopback-bound reviewer new scope (`blitzy/documentation/Project Guide - edb81910-6bfc-43b6-9d36-98820f6a276c.md:206,241-243`).
-
 
 ### 6.5.6 Incident Response
 
@@ -5822,7 +5738,6 @@ Improvements are tracked in the delivery report's risk register and, for behavio
 | No self-healing: a database deleted under a running server yields the 500 page until restart or reseed | Risk register, `:196-208` | Accepted |
 
 The improvement loop that does exist is the coverage gate plus the suite: every change is expected to keep `app/` at or above 85% branch coverage and to keep all existing assertions green, which is the only quality signal the project enforces mechanically.
-
 
 ### 6.5.7 Required Diagrams
 
@@ -5966,7 +5881,6 @@ flowchart TD
 
 Each card is a single anchor whose accessible name is the number followed by the label, and every card links to the rows behind its figure, which is the dashboard's substitute for drill-down in a monitoring tool (`app/templates/partials/_metric_card.html:1-40`, `app/templates/dashboard.html:55-64`). The layout carries no time axis, series, sparkline, filter or refresh control: the numbers are recomputed on each load and only the current state is ever shown. The responsive rule is one breakpoint in `app/static/css/app.css:862-876`, which stacks the four cards below 640 px.
 
-
 ### 6.5.8 References
 
 - `README.md` — the documented run, seed, test and recovery commands; the twelve-endpoint contract with its status codes; the seeded dashboard figures; the thirteen-step manual UI checklist; the disposable-database statement; the absence of external service calls.
@@ -5996,7 +5910,6 @@ Each card is a single anchor whose accessible name is the number followed by the
 - `blitzy/documentation/Project Guide - edb81910-6bfc-43b6-9d36-98820f6a276c.md` — the risk register (lines 196-208, including the write-lock 500 at line 202 and the monitoring exclusion at line 206), the deliberate-exclusion statement (lines 241-243), the coverage floor (line 306) and the divergence log.
 - Flask 3.1.3 installed source, `flask/logging.py` and `flask/app.py` (outside this checkout) — `create_logger`'s default `StreamHandler` to `wsgi_errors_stream` and its format, and `handle_exception` / `log_exception`'s `ERROR` record on an unhandled exception.
 - Werkzeug 3.1.9 installed source, `werkzeug/serving.py` and `werkzeug/_internal.py` (outside this checkout) — the `werkzeug` logger at `INFO`, its `ColorStreamHandler`, the per-request access line and the startup banner.
-
 
 ## 6.6 Testing Strategy
 
@@ -6036,7 +5949,6 @@ Every figure below was reproduced on this checkout with the repository's own con
 **Browser automation, pipeline-gated runs, performance testing and cross-browser testing are not applicable as delivered**, and each is treated in the sub-section that owns it (§6.6.5.2, §6.6.5.4, §6.6.5.5, §6.6.6.1). The reasons are structural, not omissions: the application ships no client-side JavaScript and one hand-written stylesheet (`app/static/css/app.css`, the only file under `app/static/`), the repository contains no pipeline definition of any kind, and the only run mode is the Flask development server.
 
 The remainder of this section documents each test level as it exists in the code (§6.6.3 unit, §6.6.4 integration, §6.6.5 end-to-end and manual), then the automation posture (§6.6.6), the security-specific assertions (§6.6.7), the metrics and gates the project enforces (§6.6.8) and the required diagrams (§6.6.9).
-
 
 ### 6.6.2 Test Levels and Strategy Matrix
 
@@ -6100,7 +6012,6 @@ The two uncovered lines are the whole of the gap and both are named in the repor
 | Performance / load | Not applicable — no threshold is asserted anywhere; the timing bounds are structural | `app/db.py:62`; §6.6.5.4 |
 | Security | Partially delivered — every containment and escaping behaviour is asserted; no scanner, fuzzer or dependency audit is configured | §6.6.7 |
 | Cross-browser / responsive | Not applicable — no JavaScript, one stylesheet, manual checks at 375 px | §6.6.5.5 |
-
 
 ### 6.6.3 Unit Testing
 
@@ -6229,7 +6140,6 @@ Test data is **generated from the shipped dataset, never copied from it**. `seed
 | Allowed literals | Only user-facing sentences — flash messages, field messages, empty-state headings, command output lines | A reworded sentence is a reviewed change, not a silent one |
 | Teardown | pytest removes `tmp_path`; `close_db` pops the connection on application-context teardown; `monkeypatch` restores every patched attribute | Nothing survives a test — no rows, no open handle, no altered global |
 
-
 ### 6.6.4 Integration Testing
 
 Integration testing is where most of this suite lives: 308 of the 503 cases drive the application through Flask's test client and check the result twice — once in the response, once in the database. The level under test is the whole stack in one process, from the URL rule to the rendered page.
@@ -6307,7 +6217,6 @@ The environment is one virtual environment on one interpreter, with no service t
 | Wall-clock | 24.0 s for the gate bare, 31.4 s under coverage; slowest single case 0.09 s | suite run, `--durations=5` |
 | Known pitfall | A `pytest` inherited from another interpreter without `pytest-cov` fails immediately with `unrecognized arguments: --cov=app…`; the documented command is `./.venv/bin/python -m pytest` | reproduced on this checkout; `README.md:163-165` |
 
-
 ### 6.6.5 End-to-End Testing
 
 End-to-end verification of this system is **a documented manual procedure, not an automated browser suite**. What a browser would exercise — the rendered page in a real engine, at a real window size, with a real date picker — is covered by `README.md:379-415`, a 13-step checklist run against a seeded board. The HTTP-level cases in §6.6.4 stop one layer short of that: they assert the returned markup, not the painted page.
@@ -6381,7 +6290,6 @@ Two performance-adjacent behaviours are known *not* covered and are recorded as 
 | Script-dependent behaviour | Nothing to test — the application ships no `<script>` element and no JavaScript file |
 | Native control differences | Out of scope; only the values a date field round-trips are asserted, not how it is drawn |
 | Rendering fidelity | Out of scope; the manual checklist covers appearance, focus rings and touch-target sizes, and the delivery report records touch-target sizing as an accepted caveat |
-
 
 ### 6.6.6 Test Automation
 
@@ -6460,7 +6368,6 @@ The suite has no retry mechanism because it has no known flake, and the design r
 
 The one residual exposure is the calendar day itself: a case derives its expected dates from `date.today()` while the application reads its reference day per request (`app/templating.py:152-186`), so a case that spanned local midnight could compare one day's derivation with another day's render. Nothing in the suite guards that boundary, and no mechanism masks it.
 
-
 ### 6.6.7 Security Testing Requirements
 
 Security testing here is **containment testing, not access-control testing**. Taskboard ships no authentication, no authorization, no CSRF token and no session state beyond the flash cookie — a decision the delivery report lists as an accepted High-severity risk for a single loopback-bound operator — so the security requirements that can be asserted are the ones about what a malicious or malformed input can make the application *do*, and what a failure page is allowed to *say*.
@@ -6494,7 +6401,6 @@ A deliberate gap sits beside that last row: the immunity to injection is a prope
 #### Requirements Any Change Must Preserve
 
 Because no scanner enforces these, they are review obligations that the suite only partly covers: keep every template autoescaped and introduce no `|safe`; keep every statement parameterized; keep every route's 200/302/400/404 contract so the error pages stay the only failure surface; keep exception text out of responses, asserted at `test_dashboard.py:805-806`; and keep the credentials-bearing `DEBUG` record opt-in, asserted at `test_config.py:253-276`.
-
 
 ### 6.6.8 Quality Metrics and Quality Gates
 
@@ -6542,7 +6448,6 @@ Four documentary obligations belong to the test strategy and are met in the repo
 - **In the README.** `README.md:161-202` documents the single command, the coverage floor, the `--no-cov` iteration escape, and a nine-row table mapping each of the eight modules to what it proves.
 - **In the delivery report.** `blitzy/documentation/…/Project Guide` Section 3 records the full run, per-module case counts and coverage, and the six-item "Not Covered" list that §6.6.5 and §6.6.7 draw on.
 - **In the manifest.** `pyproject.toml` carries the comments that explain each choice — why the floor is configured once, why precision is two decimals, and why `pythonpath` is set — so the reasoning survives without this document.
-
 
 ### 6.6.9 Required Diagrams
 
@@ -6645,7 +6550,6 @@ flowchart LR
 
 Reading it: the dataset and the run date feed *two* independent paths — the loader that writes the database and the case that computes what it expects — and the assertions sit where those paths meet, plus a third direct read of the file. That structure is what makes a failure mean "the application and the dataset disagree" rather than "a literal went stale".
 
-
 ### 6.6.10 References
 
 - `tests/conftest.py` — the four fixtures (`db_path`, `app`, `client`, `seeded_client`), the per-test `tmp_path` database contract, `TEST_SECRET_KEY`, `MONTH_ABBREVIATIONS` and the recorded decision not to use `pytest-flask`.
@@ -6679,7 +6583,6 @@ Reading it: the dataset and the run date feed *two* independent paths — the lo
 - Cross-references within this specification: §6.5 for the monitoring and observability posture the coverage gate belongs to, and §6.5.3 for the structural performance bounds referenced in §6.6.5.4.
 
 **Correction carried forward.** The phrase "all sixteen URLs" in §6.6.7 should read "every URL rule"; the application registers eleven URL rules forming twelve method-and-path shapes. The three transcription errors from earlier in this section are listed with their correct values in §6.6.8.
-
 
 # 7. User Interface Design
 
@@ -6749,7 +6652,6 @@ Two composition rules follow from this vocabulary. First, a filter iterating `TA
 
 Templates build URLs two ways, and the split is a deliberate compatibility rule rather than a style choice. The five views use `url_for`. The shell and the three error pages use `app_path`, because `url_for` builds through the request's URL adapter and a request whose `Host` header cannot be encoded — a label longer than 63 characters — never gets one; the shell must still render for the very error page that answers that request (`app/templates/base.html:32-46`, `app/templating.py:304-330`). No template ever writes a literal path.
 
-
 ## 7.2 UI Use Cases
 
 The interface serves a single unauthenticated reviewer working on one project — the application ships no accounts, no sign-in and no member administration (`app/services/members.py:1-4`), and the project record is pinned to a single row by the schema. Every use case below is therefore performed by that one actor through links and forms only.
@@ -6814,7 +6716,6 @@ flowchart TD
 | Delete a task, comment or project | No delete control and no delete route exist; the destructive operations are the CLI's `init-db` and `seed-db` | `app/blueprints/` (no delete endpoint) |
 | Upload a file, drag a row or reorder a list | Every control is a text field, select, textarea, button or link | `app/templates/` |
 | Retry a failed server request from the page | The 500 page offers no retry control, only a link back to the dashboard | `app/templates/errors/500.html:30-37` |
-
 
 ## 7.3 UI/Backend Interaction Boundaries
 
@@ -6903,7 +6804,6 @@ No redirect target is request-supplied. Views redirect only to endpoints they na
 | Any request-supplied URL, path or id in a hidden field | No `next` parameter and no posted URL; the only posted identifiers are member ids and the task id in the path | `app/templates/`; `app/blueprints/tasks.py:1-56` |
 | Database path, SQL, stack traces, exception details | The 500 page renders only `code`, `name` and the generic description | `app/templates/errors/500.html:1-25` |
 | A form's own validation verdict as a client-side rule set | `novalidate` on every data-entry form keeps the parser's sentences authoritative; `required`/`maxlength` remain advisory attributes read from `FIELD_LIMITS` | `app/templates/tasks/form.html:44-49`; `app/templates/project.html:30-38` |
-
 
 ## 7.4 UI Schemas
 
@@ -7002,7 +6902,6 @@ Every stored value reaches the page through one of these conversions, so the sam
 | Unshowable date echo | A submitted date the `<input type="date">` cannot display is withheld from `value` and stated back in a `<p>` the control also describes, so a rejected entry is never lost | `project.html:99-113`, `tasks/form.html:108-123` |
 | No auto-submit | No select submits on change; the Apply button is the only path | `partials/_filter_bar.html:20-23` |
 
-
 ## 7.5 Screens Required
 
 The interface renders eight screens from eight templates: five product screens and three failure pages. Every one of them extends `app/templates/base.html`, so all eight share the same header, three-link navigation, flash region, 1080 px content column and footer; the shell itself is not a screen and contributes no heading.
@@ -7089,6 +6988,20 @@ All three build their links with `app_path` rather than `url_for`, so they rende
 
 The two task-list states are distinguished by the board's own total, never by the presence of a filter, which is why a filtered list that matched nothing never suggests creating a task (`partials/_task_table.html:17-24`, `52-65`).
 
+### 7.5.9 Template-to-Screen Totals
+
+The inventory lists nine screens against eight page templates, because one template serves two screens and the shell and partials are composition rather than screens.
+
+| View template | Screens it renders | Count |
+|---|---|---|
+| `dashboard.html` | Dashboard (`GET /`) | 1 |
+| `tasks/list.html` | Task list (`GET /tasks`) | 1 |
+| `tasks/form.html` | New task (`GET /tasks/new`) and Edit task (`GET /tasks/<id>/edit`) | 2 |
+| `tasks/detail.html` | Task detail (`GET /tasks/<id>`) | 1 |
+| `project.html` | Project (`GET|POST /project`) | 1 |
+| `errors/400.html`, `errors/404.html`, `errors/500.html` | One failure screen each | 3 |
+
+That is **nine screens** (six product screens and three failure pages) from **eight page templates** (five view templates and three error templates), plus `base.html` as the shell every one of them extends and the five partials that compose the list screen and the shared flash and error blocks. No template in `app/templates/` is unreachable, and no screen is rendered by a template outside this set.
 
 ## 7.6 User Interactions
 
@@ -7166,7 +7079,6 @@ The submitted values come back with the form because every control reads `values
 | Confirm-before-delete dialogs | Nothing on the interface deletes; destructive resets are CLI commands |
 | Auto-dismissing or dismissible messages | A flash clears on the next request, which keeps the region's markup free of controls and script |
 | Retry controls on a failure page | The 500 page offers only a link back to the dashboard, so a failing write is never imperceptibly replayed |
-
 
 ## 7.7 Visual Design Considerations
 
@@ -7254,7 +7166,6 @@ Above the breakpoint the layout is a single 1080 px column: a hairline-separated
 
 The visual rules that exist for accessibility rather than appearance are: the strong-border rule for control boundaries; the never-removed focus ring on `:focus-visible`; the 44 px minimum control height; the `aria-current="page"` mark that adds weight **and** a brand underline so the current link survives greyscale as well as colour blindness; the danger outline on `[aria-invalid="true"]` that pairs with, rather than replaces, the printed message; the visible table `<caption>`; and the dashed rather than solid border on empty states, which distinguishes "there is nothing here" from "here is content". The stylesheet states the intent directly: colour reinforces meaning that the templates always spell out in words.
 
-
 ## 7.8 References
 
 - `app/templates/base.html` — the single page shell: `<title>` and `content` blocks, HTML5 head with the `data:` favicon and the one stylesheet link, header with the product name as text, `nav.nav` with three links and server-computed `aria-current`, the flash include, the 1080 px `<main class="container">` and the footer; documents the "no JavaScript" and `app_path` rules.
@@ -7286,30 +7197,13 @@ The visual rules that exist for accessibility rather than appearance are: the st
 - `requirements.txt` — the exact versions of Flask, Werkzeug, Jinja2, MarkupSafe, itsdangerous and click that the interface runs on.
 - `tests/` — the nine test modules that assert the interface's wording and rendered markup, as referenced by the templates' own contract comments.
 
-
-### 7.5.9 Template-to-Screen Totals
-
-The inventory lists nine screens against eight page templates, because one template serves two screens and the shell and partials are composition rather than screens.
-
-| View template | Screens it renders | Count |
-|---|---|---|
-| `dashboard.html` | Dashboard (`GET /`) | 1 |
-| `tasks/list.html` | Task list (`GET /tasks`) | 1 |
-| `tasks/form.html` | New task (`GET /tasks/new`) and Edit task (`GET /tasks/<id>/edit`) | 2 |
-| `tasks/detail.html` | Task detail (`GET /tasks/<id>`) | 1 |
-| `project.html` | Project (`GET|POST /project`) | 1 |
-| `errors/400.html`, `errors/404.html`, `errors/500.html` | One failure screen each | 3 |
-
-That is **nine screens** (six product screens and three failure pages) from **eight page templates** (five view templates and three error templates), plus `base.html` as the shell every one of them extends and the five partials that compose the list screen and the shared flash and error blocks. No template in `app/templates/` is unreachable, and no screen is rendered by a template outside this set.
-
-
 # 8. Infrastructure
 
 ## 8.1 Infrastructure Applicability Statement
 
 **Detailed Infrastructure Architecture is not applicable for this system.** Taskboard is a single-process, server-rendered Flask 3.1 application: one Python process answers every page on `127.0.0.1:5000`, its only persistent state is one SQLite file, and every interaction is a link or an HTML form post with no JSON API, no client-side script and no build step (`README.md:9-14`, `README.md:145-157`). There is no fleet to provision, no database server to operate, no broker or cache to run, no network route at run time and no deployment target named anywhere in the repository.
 
-The determination rests on a complete inventory of the checkout, not on inference. Excluding `.git`, the tree holds 26 `.py` files, one `.sql`, 14 `.html`, one `.css`, one `.toml`, two `.txt` files and `README.md`; it contains no file matching `Dockerfile*`, `docker-compose*`, `*.tf`, `*.yml`, `*.yaml`, `*.ini`, `*.cfg`, `*.lock`, `Makefile`, `wsgi.py`, `*.service`, `*.conf`, `nginx*`, `Procfile`, `Jenkinsfile`, `.env*`, `setup.py`, `setup.cfg` or `MANIFEST.in`, and no `.github/` directory. The seven runtime pins in `requirements.txt` — Flask, Werkzeug, Jinja2, itsdangerous, MarkupSafe, click, blinker — are all pure-Python web-framework packages; none is a cloud SDK, a metrics client, a transport library or a database driver.
+The determination rests on a complete inventory of the checkout, not on inference. Excluding `.git`, the tree holds 27 `.py` files, one `.sql`, 14 `.html`, one `.css`, one `.toml`, two `.txt` files and four `.md` files — `README.md` together with the two Project Guides and `Technical Specifications.md` under `blitzy/documentation/`; it contains no file matching `Dockerfile*`, `docker-compose*`, `*.tf`, `*.yml`, `*.yaml`, `*.ini`, `*.cfg`, `*.lock`, `Makefile`, `wsgi.py`, `*.service`, `*.conf`, `nginx*`, `Procfile`, `Jenkinsfile`, `.env*`, `setup.py`, `setup.cfg` or `MANIFEST.in`, and no `.github/` directory. Neither recent addition alters the count of infrastructure artefacts: the twenty-seventh `.py` file is the root-level `Welcome.py`, a single `print("Welcome to Blitzy")` statement that imports nothing, opens no socket and configures nothing, and the two added documents are prose, so no cloud resource, container, orchestration layer, infrastructure definition, pipeline, production WSGI server or monitoring system arrives with them. The seven runtime pins in `requirements.txt` — Flask, Werkzeug, Jinja2, itsdangerous, MarkupSafe, click, blinker — are all pure-Python web-framework packages; none is a cloud SDK, a metrics client, a transport library or a database driver.
 
 The absence is a recorded decision rather than unfinished scaffolding. The delivery report lists "No pipeline, container, migration path, structured logging or monitoring; the only run mode is the Flask development server" as an accepted operational risk (`blitzy/documentation/Project Guide - edb81910-6bfc-43b6-9d36-98820f6a276c.md:206`), states that production posture — accounts, CSRF tokens, a pipeline, a production WSGI server, migrations and monitoring — was deliberately excluded from scope (`:241`), and closes with the verdict "ready as a local, single-user test application, and not yet ready as a shared service" (`:243`).
 
@@ -7335,7 +7229,6 @@ What this section therefore documents is the infrastructure that a documented ru
 - **§8.9** — the four diagrams, drawn to show the applied architecture and the missing infrastructure explicitly.
 
 Readers needing the surrounding context are directed to §3.6 for the development toolchain, §5.1 for the component architecture, §5.4 for cross-cutting concerns, §6.2 for the persistence design, §6.4 for the security posture that bounds who can reach the port, and §6.5 for monitoring and observability in depth.
-
 
 ## 8.2 Deployment Environment
 
@@ -7377,7 +7270,6 @@ The deployment environment is one host running one Python process over one SQLit
 | Shared or networked multi-user use | Not supported by this codebase | Requires accounts, CSRF tokens, a production WSGI server, migrations and monitoring — all recorded as excluded scope (Project Guide:241-243) |
 
 **Compliance and regulatory requirements.** The repository states none, and the code supports that position: no credential is stored (`app/schema.sql` has no password or token column), no request leaves the host, no telemetry is emitted, and the only personal data in the tree is the five sample team members in `seed.py`, whose addresses are `example.com` placeholders (`README.md:265-268`). There is no retention policy, no audit trail and no encryption at rest or in transit — absences recorded in §6.4 and in the Project Guide risk register (`:203-204`). This is a statement of what the code does, not a compliance certification: any deployment carrying real personal data or operating under a regulatory regime would need controls this system does not have.
-
 
 ### 8.2.2 Environment Management
 
@@ -7435,7 +7327,6 @@ In practice the recovery point objective is "the seeded dataset" and the recover
 | Rebuild a broken environment | A damaged virtual environment or interpreter | Repeat the create/install steps; three install paths are documented (`README.md:66-121`) |
 | Log housekeeping | Not required | No log file, rotation policy or retention setting exists; records go to the terminal that started the server (§6.5.2) |
 
-
 ## 8.3 Cloud Services
 
 **Cloud Services are not applicable for this system.** No cloud provider is selected, configured or contacted, because the application has no resource that a cloud could supply: it computes in-process, stores state in one local SQLite file, serves its own static assets and calls no external service. The evidence is direct rather than circumstantial — the import census over `app/`, `seed.py` and `tests/` contains no `requests`, `urllib.request`, `http.client`, `socket`, `boto3`, `redis`, `smtplib`, `sentry` or OAuth client, and `requirements.txt` pins only Flask, Werkzeug, Jinja2, itsdangerous, MarkupSafe, click and blinker. `app/config.py` reads exactly two variables, `DATABASE` and `SECRET_KEY`; there is no region, endpoint, account id, IAM role or credential of any kind. The delivery report states the position plainly: the application "has no external integrations — no third-party API, message broker or network service", and involves "no container, database server, broker, queue or VPN" (Project Guide:125, 254).
@@ -7451,7 +7342,6 @@ In practice the recovery point objective is "the seeded dataset" and the recover
 | CDN, DNS, TLS termination | No | Loopback HTTP; one local stylesheet served by Flask's static route |
 
 Two consequences follow. First, nothing in the code is provider-bound: the same checkout runs unchanged on a laptop, a virtual machine of any vendor or a bare-metal host, because the only inputs are the interpreter, the pins and two environment variables. Second, the single cloud dependency the project does have is PyPI at install time (`README.md:73`); it is never contacted at run time. Cost estimates for hosting this system on a rented virtual machine, which is the closest supported shape to a cloud deployment, appear in §8.8.3.
-
 
 ## 8.4 Containerization
 
@@ -7478,7 +7368,6 @@ Beyond the absence of files, three properties of the current codebase mean a con
 
 Containerizing the application would therefore require, at minimum: a declared build backend so `pip install .` can produce a distribution; a package-data declaration for `app/schema.sql`, the templates and the stylesheet; a decision on how `seed.py` reaches the image; a writable, mounted path for `DATABASE`; and a loopback-to-container port mapping plus the authentication layer the project deliberately excludes before the port is exposed beyond the host. Each of those is new scope, not a missing configuration file.
 
-
 ## 8.5 Orchestration
 
 **Orchestration is not applicable for this system.** Nothing is scheduled, clustered, replicated or load-balanced. The complete runtime is one process in the foreground of the shell that started it, listening on loopback, with the application's entire state in a file on the same host (`README.md:145-157`). There is no Kubernetes, Nomad, ECS, Swarm or systemd unit in the tree, no deployment manifest, no replica count, no service definition and no ingress resource.
@@ -7499,7 +7388,6 @@ Three properties of the design rule orchestration out rather than merely omittin
 | Resource allocation policy (CPU/memory limits, requests) | Not set | No limits, requests or cgroup configuration exist; the process runs with OS defaults (measured RSS ≈ 35 MiB) |
 
 Orchestrating this system would require changes inside the application, not only around it: a shared, multi-writer database; probe endpoints distinct from the product pages; a stateless process with configuration injected per instance, including an explicit `SECRET_KEY` per deployment; and metric export to drive any autoscaling rule. All four are recorded as excluded scope in the delivery report (`blitzy/documentation/Project Guide - edb81910-6bfc-43b6-9d36-98820f6a276c.md:206,241-243`).
-
 
 ## 8.6 Build and Distribution Requirements
 
@@ -7555,7 +7443,6 @@ Because there is no infrastructure to provision, the build and distribution requ
 | Run | `./.venv/bin/python -m flask --app app run --host 127.0.0.1 --port 5000` | Serving on loopback; verify with the thirteen-step checklist (`README.md:379-415`) |
 
 Producing an actual package for distribution would require four changes that do not exist: a `[build-system]` table naming a pinned backend, explicit package discovery (the flat layout has both `app/` and `blitzy/` at the root), a package-data declaration covering `app/schema.sql`, `app/templates/` and `app/static/`, and a decision on where the top-level `seed` module lives, since `seed-db` imports it from the repository root (`app/db.py:268-276`).
-
 
 ## 8.7 CI/CD Pipeline
 
@@ -7636,7 +7523,6 @@ The gate is real but local: it is evaluated wherever a person runs `python -m py
 
 **Release management.** There is no release process. The version is a static `0.1.0` in `pyproject.toml:3`, is not displayed by the application, and there are no Git tags, release notes, changelog or published builds in the repository. `README.md` serves as the release record: it states the behaviour of the twelve endpoints, the pinned dependencies, the seeded dataset and the verification steps, and it is the document a reviewer reads to know what version they are looking at.
 
-
 ## 8.8 Infrastructure Monitoring
 
 Infrastructure monitoring is limited to what a person can see from the host: the terminal that started the server, the process table, and the application's own pages. There is no agent, exporter, collector or alerting service, and no metric is recorded as a series — §6.5 establishes that position in full, including the five log records and the framework's access lines. This sub-section adds the infrastructure lens to those facts: the resource envelope worth watching, measured performance baselines, the cost of running the system, and the security and compliance signals that do not exist.
@@ -7676,7 +7562,6 @@ Cost optimization follows from the same measurements: right-size to the smallest
 **Compliance auditing.** No audit trail exists. A write leaves no record of who made it, when, or from where: the only trace of a change is the row's own `updated_at` timestamp written by SQLite (`app/schema.sql:61-72`), and no actor column is populated because no actor identity exists. Access lines are printed to `stderr` by the development server and survive only in the terminal scrollback; there is no log file, rotation or retention setting, so an auditor would find no evidence store to examine. Any compliance regime requiring access records, change history or retention would need instrumentation this system does not have.
 
 **Operational maintenance.** The routine procedures are the ones tabulated in §8.2.2 — restart after a failure, reseed after a data or schema problem, rebuild the environment after an interpreter problem. Two habits complete them: watch the terminal the server was started in, because that is the only channel any signal reaches, and re-run the suite plus the coverage floor after any change to the pins, the schema or the code (`README.md:161-202`).
-
 
 ## 8.9 Required Diagrams
 
@@ -7822,7 +7707,6 @@ flowchart LR
 
 The network surface is one listening socket on the loopback interface answering plain HTTP, with the stylesheet served from the same process and the database opened from the same filesystem. There is no DNS name, no certificate, no proxy, no inbound route from a network interface and no outbound call at run time; the only external endpoint the project ever contacts is PyPI, during installation.
 
-
 ## 8.10 References
 
 - `README.md` — the external contract and operating manual: the single-process description (lines 9-14), the runtime and test dependency tables (40-64), the five-command install workflow and its two fallbacks (66-121), the two environment variables and the absence of a `.env` file (112-121), `seed-db` idempotency and its summary line (123-143), the loopback-only run command and automatic schema bootstrap (145-159), the coverage floor and per-module test table (161-202), the twelve-endpoint contract (203-258), the seeded dataset (259-317), interface conventions (319-377), the thirteen-step manual checklist (379-415), the project layout (416-466), and the security notes including the loopback binding (468-495).
@@ -7845,7 +7729,6 @@ The network surface is one listening socket on the loopback interface answering 
 - [web] Azure Retail Prices API for `Standard_B1ls` and `Standard_B1s` (prices.azure.com) — the $0.0052/hour and $0.0104/hour Linux rates converted to monthly figures.
 - [web] Google Cloud `e2-micro` pricing trackers (economize.cloud, gcloud-compute.com) and the Compute Engine always-free scope — the ≈ $6.11/month rate and the free-tier regions.
 - [web] Hetzner Cloud regular-performance pricing and primary-IP documentation (hetzner.com, docs.hetzner.com) — the CPX02 1 GB plan at €6.49/month plus a separately billed IPv4, cited for completeness of the comparison.
-
 
 # 9. Appendices
 
@@ -7946,7 +7829,7 @@ flowchart LR
 
 ### 9.1.3 File and Line Inventory
 
-Sizes are measured on the delivered checkout (`wc -l`). The delivery report is included because it is the repository's operator manual and the source of the risk and gap records cited in §9.1.8.
+Sizes are measured on the delivered checkout (`wc -l`). Both Project Guides are included: `Project Guide - edb81910-…` is the repository's operator manual and the source of the risk and gap records cited in §9.1.8, and `Project Guide - cbf0ec48-…` records the delivery of the root-level greeting script and its open items; `Technical Specifications.md` is the committed copy of this specification.
 
 | Path | Lines | Responsibility |
 |---|---|---|
@@ -7975,11 +7858,12 @@ Sizes are measured on the delivered checkout (`wc -l`). The delivery report is i
 | `app/templates/errors/` | 134 | `400.html` 46, `404.html` 50, `500.html` 38 |
 | `app/static/css/app.css` | 898 | 60 custom properties on `:root`, one `@media (max-width: 640px)` block |
 | `seed.py` | 450 | `SAMPLE_DATA` and `seed_database`, shared by the command and the fixtures |
+| `Welcome.py` | 1 | Root-level greeting script, 27 bytes: one `print("Welcome to Blitzy")` statement; imports nothing, imported by nothing, not collected by pytest and outside the `--cov=app` denominator |
 | `tests/` | 8,260 | `conftest.py` 92 plus eight modules (largest `test_tasks.py` 2,388) |
 | `pyproject.toml` | 31 | PEP 621 metadata, pytest options, coverage gate |
 | `requirements.txt` / `requirements-dev.txt` | 14 / 26 | Seven runtime pins; the same plus seven test-time pins |
 | `README.md` | 494 | External contract and operating manual |
-| `blitzy/documentation/` | 462 | Delivery report: requirement coverage, risks, remaining items, appendices A–G |
+| `blitzy/documentation/` | 9,138 | Three files: `Project Guide - edb81910-…` (461) and `Project Guide - cbf0ec48-…` (414) delivery reports, plus `Technical Specifications.md` (8,263) |
 
 Totals: `app/` holds 16 Python modules (3,360 lines), 14 templates (1,133 lines) and one stylesheet (898 lines); with `seed.py` and the suite the repository is about 14,600 lines.
 
@@ -8123,7 +8007,7 @@ Log records for these paths are deliberately path-free at INFO: start-up writes 
 
 ### 9.1.8 Coverage Gaps and Unverified Behaviours
 
-These are the areas the delivered evidence does not cover. Each is recorded in the delivery report rather than being an inference from the code.
+These are the areas the delivered evidence does not cover. Each is recorded in the delivery reports rather than being an inference from the code.
 
 | Area | Status | Basis |
 |---|---|---|
@@ -8137,9 +8021,9 @@ These are the areas the delivered evidence does not cover. Each is recorded in t
 | Coverage floor granularity | Enforced on the total only, so one module can erode while every run stays green | `pyproject.toml:20-30` |
 | Authentication, authorization and CSRF | Deliberately absent, accepted at High severity because every documented command binds `127.0.0.1` | `README.md:468-495`; delivery report |
 | Performance, capacity and availability targets | None stated anywhere in the repository; the only time bound is the 30-second busy timeout | `app/db.py:57-62` |
+| Printed greeting line in `Welcome.py` | No automated guard: pytest never collects the file and coverage never measures it, so an edit to the literal, or a second statement, would pass every gate; recorded as an open item | `Welcome.py`; `pyproject.toml:7-8`, `:16-18`; `blitzy/documentation/Project Guide - cbf0ec48-a6be-4093-a10f-cd83ff9baa96.md`, open items |
 
 The behaviours that *are* proven are enumerated in §6.6 and in the nine-row test map in `README.md:184-194`; the suite on this checkout reports 503 passed cases.
-
 
 ## 9.2 Glossary
 
@@ -8175,7 +8059,6 @@ Terms are defined as the code defines them; the last column names where the defi
 | WAL | Write-ahead logging: readers use the last committed snapshot while one writer holds the lock | `app/db.py:20-25`, `:129-132` |
 | Write-only action | An endpoint that answers a form post and no read request; a `GET` of one is redirected to the task page it belongs to | `app/__init__.py:55-60`, `:197-214` |
 
-
 ## 9.3 Acronyms
 
 Each row expands the acronym as this document and the repository use it, and says what it names here. Rows marked *absent* record a technology the system deliberately does not use; they belong in the list because earlier sections cite the absence.
@@ -8207,7 +8090,6 @@ Each row expands the acronym as this document and the repository use it, and say
 | WAL | Write-Ahead Logging | The journal mode that lets readers work from the last committed snapshot during a write |
 | WSGI | Web Server Gateway Interface | The synchronous interface Flask, Werkzeug and the development server implement |
 | XSS | Cross-Site Scripting | The injection class Jinja autoescaping prevents; asserted in the task tests |
-
 
 ## 9.4 References
 
@@ -8259,5 +8141,3 @@ Every statement in this section is grounded in the files below; no web source wa
 - `python3 -m pytest -q -o addopts=""` on this checkout reported 503 passed cases in 23.94 s (the coverage plugin is not installed in the review environment, so the gate itself was read from `pyproject.toml` rather than re-run).
 - `wc -l` over `app/`, `app/templates/`, `app/static/css/app.css`, `seed.py`, `tests/`, `README.md`, `pyproject.toml`, `requirements*.txt` and `blitzy/documentation/` produced every size in §9.1.3.
 - A read of `seed.SAMPLE_DATA` produced the member list, the twelve task rows with their statuses and deadline offsets, and the reconciliation figures in §9.1.6.
-
-
