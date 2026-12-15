@@ -13,15 +13,16 @@ const NOT_FOUND_BODY = 'Not Found';
 let shuttingDown = false;
 
 function resolvePort(rawPort) {
-  if (rawPort === undefined || rawPort.trim() === '') {
+  const trimmed = rawPort === undefined ? '' : rawPort.trim();
+
+  if (trimmed === '') {
     return DEFAULT_PORT;
   }
 
-  const trimmed = rawPort.trim();
-
   if (!/^[0-9]+$/.test(trimmed)) {
     console.error(
-      `Error: invalid PORT "${rawPort}". PORT must be an integer between 1024 and 65535.`
+      `Error: invalid PORT "${rawPort}". PORT must be an integer between ` +
+        `${MIN_PORT} and ${MAX_PORT}.`
     );
     return null;
   }
@@ -30,8 +31,9 @@ function resolvePort(rawPort) {
 
   if (!Number.isInteger(port) || port < MIN_PORT || port > MAX_PORT) {
     console.error(
-      `Error: PORT ${port} is out of range. Choose an integer between 1024 and 65535; ` +
-        'ports below 1024 are privileged and require elevated system configuration.'
+      `Error: PORT ${port} is out of range. Choose an integer between ${MIN_PORT} and ` +
+        `${MAX_PORT}; ports below ${MIN_PORT} are privileged and require elevated ` +
+        'system configuration.'
     );
     return null;
   }
@@ -100,9 +102,13 @@ function shutdown(server) {
   // close() already drains in-flight connections. closeIdleConnections() and
   // closeAllConnections() arrived in Node v18.2.0, above the >=18.0.0 floor, so an
   // idle keep-alive connection is waited out instead of being dropped.
-  server.close(() => {
+  server.close((closeError) => {
     // Setting the status rather than calling process.exit() lets buffered stdout
     // flush before the event loop empties.
+    // closeError is deliberately not acted on: close() reports one only when the server was
+    // not open (ERR_SERVER_NOT_RUNNING). A SIGINT can arrive before the bind completes, and a
+    // server that was never open has no connections to drain, so the clean status below is
+    // right in both cases.
     if (process.exitCode === undefined) {
       process.exitCode = 0;
     }
