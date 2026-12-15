@@ -86,8 +86,10 @@ _MISSING_SEED_MESSAGE = (
 # Shown when the configured database cannot be created, opened or read as SQLite.
 # It names the setting, the resolved path, the library's reason and the fix, so a
 # misconfigured DATABASE is one readable line at the CLI instead of a traceback.
+# The path is quoted, not formatted with ``%r``: repr doubles every backslash of a
+# Windows path, which would show the operator a path they never configured.
 _UNUSABLE_DATABASE_MESSAGE = (
-    "DATABASE %r cannot be used: %s. Point DATABASE at a path this process can "
+    "DATABASE '%s' cannot be used: %s. Point DATABASE at a path this process can "
     "create and write; if that file exists and is not a SQLite database, delete "
     "it and re-run `flask --app app seed-db` to rebuild the schema and the "
     "sample data."

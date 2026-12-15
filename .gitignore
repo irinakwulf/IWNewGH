@@ -37,6 +37,11 @@ htmlcov/
 .env
 .env.*
 
+# Node.js: package.json declares no dependencies or devDependencies, so server.js needs no
+# npm install; node_modules/ only guards a stray one, and npm-debug.log* follows a crash.
+node_modules/
+npm-debug.log*
+
 # Editor and OS noise
 .DS_Store
 Thumbs.db
