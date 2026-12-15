@@ -99,16 +99,12 @@ function shutdown(server) {
   shuttingDown = true;
   console.log('Server shutting down');
 
-  // close() already drains in-flight connections. closeIdleConnections() and
-  // closeAllConnections() arrived in Node v18.2.0, above the >=18.0.0 floor, so an
-  // idle keep-alive connection is waited out instead of being dropped.
-  server.close((closeError) => {
+  // close() is the whole drain: it refuses new connections and lets open ones finish.
+  // closeIdleConnections() and closeAllConnections() are not used because both arrived
+  // in Node v18.2.0, above the >=18.0.0 floor this server supports.
+  server.close(() => {
     // Setting the status rather than calling process.exit() lets buffered stdout
     // flush before the event loop empties.
-    // closeError is deliberately not acted on: close() reports one only when the server was
-    // not open (ERR_SERVER_NOT_RUNNING). A SIGINT can arrive before the bind completes, and a
-    // server that was never open has no connections to drain, so the clean status below is
-    // right in both cases.
     if (process.exitCode === undefined) {
       process.exitCode = 0;
     }
@@ -117,18 +113,29 @@ function shutdown(server) {
 
 function startServer(port) {
   const server = http.createServer(handleRequest);
+  let bound = false;
 
   // A bind failure is emitted asynchronously on 'error' and never through listen(),
   // so the listener is attached before the socket is bound.
-  server.on('error', (error) => handleServerError(error, port));
+  server.on('error', (error) => {
+    if (!bound) {
+      handleServerError(error, port);
+    }
+  });
   process.on('SIGINT', () => shutdown(server));
 
-  server.listen(port, () => console.log(`Server listening on port ${port}`));
+  server.listen(port, () => {
+    bound = true;
+    console.log(`Server listening on port ${port}`);
+  });
 
   return server;
 }
 
 function main() {
+  process.stdout.on('error', () => {});
+  process.stderr.on('error', () => {});
+
   const port = resolvePort(process.env.PORT);
 
   if (port === null) {
