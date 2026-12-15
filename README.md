@@ -12,8 +12,10 @@ The whole HTTP surface is two behaviours:
 
 - **`GET /hello`** answers `200` with the plain-text body `Hello world`.
 - **Every other method and path** — including a known path with an unknown method, such as
-  `POST /hello` — answers `404` with the plain-text body `Not Found`. There is no `405` and
-  no `Allow` header; the catch-all is the contract.
+  `POST /hello` — answers `404` with the plain-text body `Not Found`. `HEAD` is the
+  exception: it gets that same `404` status line and `Content-Type`, but no body, because a
+  response to `HEAD` never includes one. There is no `405` and no `Allow` header; the
+  catch-all is the contract.
 
 Both responses carry exactly `Content-Type: text/plain`. Every request also writes one line
 to the console before its response is sent, so a running server is observable as it works.
@@ -36,8 +38,8 @@ to the console before its response is sent, so a running server is observable as
   Because there is nothing to install there is no install step for the warning to appear in.
 - **npm**, only because `npm start` is offered as an alternative to `node server.js`. The
   package declares no dependencies, so npm installs nothing.
-- **Nothing else**: no global package, no database, no service, no account, and no network
-  access beyond the loopback interface you connect to.
+- **Nothing else**: no global package, no database, no service, no account, and no outbound
+  network access — the server sends no request of its own and only answers the ones you send.
 
 ## Installation
 
@@ -86,6 +88,11 @@ Leave the server running in that terminal — it serves until you stop it — an
 terminal for the requests in the next section. If port `3000` is already taken, the server
 refuses to start and says why; see Environment variable configuration.
 
+Because the port is the only configurable value, there is no host or interface option: the
+server listens on every network interface of the machine, IPv4 and IPv6 alike, on that port.
+From the machine itself it answers at `http://localhost:3000`; from elsewhere on the network,
+at this machine's address and the same port.
+
 ## Testing
 
 Three `curl` requests cover the whole contract. Run them in a second terminal while the
@@ -114,8 +121,9 @@ rather than `405`, so it answers `404` with the body `Not Found` and no `Allow` 
 curl -i -X POST http://localhost:3000/hello
 ```
 
-`-i` prints the response headers too, and the complete message for each of the two `404`s —
-status line, headers and body — is in Expected output examples.
+`-i` prints the response headers too, and the complete `404` message — status line, headers
+and body — is in Expected output examples. Both `404` requests produce it, differing only in
+the `Date` header Node.js adds.
 
 The status line, the `Content-Type: text/plain` header and the body are the contract. `Date`,
 `Connection`, `Keep-Alive` and `Transfer-Encoding: chunked` are added by Node.js: the response
@@ -128,9 +136,10 @@ of `curl` and the three commands above behave as documented.
 
 ## Expected output examples
 
-Every sample below was captured from one run of the three requests in Testing, made with `-i`
-so the status line and headers appear. The server terminal printed the startup line and then
-one line per request, in the order the requests were made:
+Every sample below was captured from one run of the three requests in Testing. The `/hello`
+request ran without `-i`, so its terminal output is the body alone; the two `404` requests ran
+with `-i`, so the status line and headers appear with them. The server terminal printed the
+startup line and then one line per request, in the order the requests were made:
 
 ```text
 Server listening on port 3000
@@ -281,6 +290,11 @@ its own `PORT=<another port>` remedy wording:
 ```text
 Error: port 3000 is already in use. Stop the process using it, or choose a free port and start the server with PORT=<another port>.
 ```
+
+Any other bind failure — a port the operating system will not let the process have, for
+example — prints `Error: failed to start the server on port <port> (<code or message>).` on
+stderr and exits with status `1` as well. The parentheses hold the error code the operating
+system reported, or its message when there is no code.
 
 On Windows PowerShell the variable is set on its own line before the command, and the exit
 status is `$LASTEXITCODE`:
