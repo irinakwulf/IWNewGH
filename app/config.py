@@ -85,16 +85,11 @@ def resolve_database_path(
         repository_root: Directory a relative ``value`` is resolved against.
 
     Returns:
-        The path as an absolute ``str``, with the host's separator throughout when
-        ``value`` is relative: ``DEFAULT_DATABASE`` and any ``DATABASE`` value
-        written with ``/`` keeps that separator through ``os.path.join``, so the
-        joined result is normalized to the platform's own form. No directory is
-        created and no file is touched, and ``~`` is left unexpanded because
-        nothing in the product implies home-directory expansion.
+        The path as an absolute ``str``. No directory is created and no file is
+        touched, and ``~`` is left unexpanded because nothing in the product
+        implies home-directory expansion.
     """
     path = os.fspath(value)
     if os.path.isabs(path):
         return path
-    # Normalized so a relative value written with "/" comes back with the host's
-    # separator instead of whatever mix of the two the input happened to hold.
-    return os.path.normpath(os.path.join(os.fspath(repository_root), path))
+    return os.path.join(os.fspath(repository_root), path)
