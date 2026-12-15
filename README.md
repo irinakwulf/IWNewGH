@@ -1,5 +1,7 @@
 # Node.js Hello World HTTP Server
 
+## Project purpose
+
 A minimal Node.js HTTP server built directly on the built-in `http` module, with no
 dependencies of any kind: no framework, no middleware, no routing library, no build step. It
 is a teaching reference for `http.createServer()`, for matching a request against a route
@@ -197,10 +199,19 @@ A request already in flight is allowed to finish: shutting down stops accepting 
 connections and waits for the open ones to close. A second CTRL+C is ignored rather than
 forcing a second, different exit path.
 
-One platform note. An idle keep-alive connection can hold the process open for up to five
-seconds after CTRL+C, because the server does not drop idle connections itself — that API
-arrived in Node.js 18.2.0, above the 18.0.0 floor this project supports. `curl` closes its
-connection after each request, so the flow above exits immediately.
+On Windows, that status is what `node server.js` returns. When the server was started with
+`npm start`, CTRL+C also ends npm's own `npm.cmd` batch wrapper: `cmd.exe` asks
+`Terminate batch job (Y/N)?` — answer `Y` to get your prompt back — and the shell then reports
+status `1`, while the server itself still prints `Server shutting down` and exits with status
+`0`.
+
+One platform note. On Node.js 18.0.0 to 18.18.x, and again on 18.20.3 and the later 18.x
+releases, an idle keep-alive connection can hold the process open for up to five seconds after
+CTRL+C, because on those releases `server.close()` does not drop an idle connection itself.
+Closing idle connections in `server.close()` arrived in Node.js 19.0.0, and a backport that
+reached 18.19.0 to 18.20.2 was reverted in 18.20.3. The `v22.24.0` in Prerequisites is above
+that boundary, so there the process exits as soon as the line is printed. `curl` closes its
+connection after each request, so the flow above exits immediately on any supported version.
 
 ## Environment variable configuration
 
