@@ -93,6 +93,11 @@ server listens on every network interface of the machine, IPv4 and IPv6 alike, o
 From the machine itself it answers at `http://localhost:3000`; from elsewhere on the network,
 at this machine's address and the same port.
 
+That reach matters because nothing guards it. There is no authentication of any kind, the
+server speaks plain HTTP with no TLS, and it sets no limit on how many requests it accepts, so
+anything that can reach the port can use it. Run it on a machine and network you trust, and do
+not expose the port to the internet or to an untrusted network.
+
 ## Testing
 
 Three `curl` requests cover the whole contract. Run them in a second terminal while the
@@ -136,10 +141,13 @@ of `curl` and the three commands above behave as documented.
 
 ## Expected output examples
 
-Every sample below was captured from one run of the three requests in Testing. The `/hello`
-request ran without `-i`, so its terminal output is the body alone; the two `404` requests ran
-with `-i`, so the status line and headers appear with them. The server terminal printed the
-startup line and then one line per request, in the order the requests were made:
+The startup line, the three request lines and the two responses below were captured from one
+run of the three requests in Testing. The samples further down that name a different port or a
+configuration failure — the `PORT=4000` and `PORT=8080` startup lines and the
+configuration-error blocks — come from separate runs of their own. The `/hello` request ran
+without `-i`, so its terminal output is the body alone; the two `404` requests ran with `-i`, so
+the status line and headers appear with them. The server terminal printed the startup line and
+then one line per request, in the order the requests were made:
 
 ```text
 Server listening on port 3000
@@ -154,6 +162,11 @@ between each. The timestamp is `new Date().toISOString()` — UTC, millisecond p
 included, even though routing matches on the path alone. The line is written before the
 response goes out, and unmatched requests are logged like any other, which is why the two
 `404`s appear as well.
+
+Because the target is logged exactly as it arrives, anything a client puts in the URL — a
+token, an API key, a session value — is written to the server's console output in plain text.
+Never send a credential as a query parameter to this server, and treat that console output as
+sensitive.
 
 The complete `200` response:
 
