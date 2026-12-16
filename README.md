@@ -78,6 +78,7 @@ Server listening on port 3000
 `npm start` prints npm's own banner before it:
 
 ```text
+
 > nodejs-tutorial-hello-world@1.0.0 start
 > node server.js
 
@@ -263,6 +264,7 @@ PORT=8080 npm start
 ```
 
 ```text
+
 > nodejs-tutorial-hello-world@1.0.0 start
 > node server.js
 
