@@ -20,8 +20,9 @@ __pycache__/
 *$py.class
 *.so
 
-# Distribution build output: a `pip install .` build of this project, which the
-# [project] table in pyproject.toml makes pip run through the setuptools backend
+# Distribution build output: a `pip install .` build of this project runs through the
+# setuptools backend, which pip falls back to because pyproject.toml declares no
+# [build-system] table; the [project] table supplies that backend's metadata.
 *.egg-info/
 build/
 dist/
