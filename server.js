@@ -102,7 +102,10 @@ function shutdown(server) {
   // close() is the whole drain: it refuses new connections and lets open ones finish.
   // closeIdleConnections() and closeAllConnections() are not used because both arrived
   // in Node v18.2.0, above the >=18.0.0 floor this server supports.
-  server.close(() => {
+  server.close((closeError) => {
+    if (closeError) {
+      return;
+    }
     // Setting the status rather than calling process.exit() lets buffered stdout
     // flush before the event loop empties.
     if (process.exitCode === undefined) {
