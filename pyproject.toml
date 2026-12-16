@@ -1,3 +1,10 @@
+# Build backend: pip builds this project through PEP 517 with setuptools, which
+# reads every metadata field declared in the [project] table below; naming the
+# backend here means the declared backend is used instead of the legacy fallback.
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "taskboard"
 version = "0.1.0"
@@ -28,3 +35,15 @@ exclude_lines = [
     "pragma: no cover",
     "if __name__ == .__main__.:",
 ]
+
+# Package selection: setuptools' flat-layout auto-discovery refuses a repository
+# root that holds a second importable top-level directory beside app/, so the app
+# package and its subpackages are named here explicitly and nothing else ships.
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+# Package data: the schema, templates and stylesheet are read at run time but are
+# not .py modules, so they are declared here; the globs are relative to app/, and
+# one level of nesting covers app/templates/{errors,partials,tasks}/.
+[tool.setuptools.package-data]
+app = ["schema.sql", "templates/*.html", "templates/*/*.html", "static/css/*.css"]
